@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {gates, createFlightState, command, advance} from './dist/flight-core.mjs';
+const start=()=>{const s=createFlightState();for(let i=0;i<105;i++)advance(s,1/60);assert.equal(s.mode,'flight');return s;};
+const ticks=(s,n,input={},demo=false)=>{for(let i=0;i<n;i++)advance(s,1/60,input,demo);return s;};
+let s=start();s.y=120;
+const initial=s.y;
+ticks(s,20,{y:-1});assert.equal(s.dive,false);
+ticks(s,85,{y:-1});assert.equal(s.dive,true);assert.ok(s.y<initial);
+ticks(s,25,{y:0});assert.equal(s.dive,true);
+ticks(s,100,{});assert.equal(s.dive,false);assert.ok(Math.abs(s.pitch)<.001);
+s=start();
+command(s,'boost');ticks(s,350,{fire:true});
+assert.equal(s.boosting,true);assert.ok(s.boost<.20);
+assert.ok(s.overheat>0);assert.equal(s.fire,false);
+ticks(s,100,{});assert.equal(s.boosting,false);
+ticks(s,180,{});assert.equal(s.overheat,0);assert.ok(s.heat<.01);
+s=start();command(s,'near');ticks(s,36);assert.ok(s.edge>1.9);assert.ok(s.edgeCooldown>4.9);
+command(s,'near');ticks(s,61);assert.ok(s.edge<1);command(s,'hit');ticks(s,34);assert.ok(s.hit>.85);
+command(s,'up');const first=s.quickPitch;command(s,'down');assert.equal(s.quickPitch,first);
+command(s,'roll-right');ticks(s,13);assert.ok(s.roll>0);ticks(s,34);assert.ok(Math.abs(s.roll)<.01);
+s=start();let seen=new Set([0]),dive=false,shots=false,finished=false;
+for(let i=0;i<1800;i++){advance(s,1/60,{},true);seen.add(s.gate);dive||=s.dive;shots||=s.fire;if(s.mode==='takeoff')finished=true;}
+assert.equal(seen.size,gates.length);assert.ok(dive&&shots&&finished);
+console.log('飛行コア：離陸、実移動によるダイブと翼復帰、同時射撃・ブースト、排熱、入力解放、急上下CD、模擬弾、全6目印とデモ周回：合格');
