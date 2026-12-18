@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172e3e"><title>BIRD STRIKE｜27番ピット</title><meta name="description" content="旧式双発機ファルコンと新人アクセル。機体を眺め、空へ出る3D検証ガレージ。"><link rel="stylesheet" href="./style.css?v=16"></head>
+<body><main id="app" data-mode="garage">
+<div id="viewport" aria-label="インタラクティブな3Dビュー"></div>
+<section class="garage ui" aria-label="第27ピットの整備庫">
+ <header class="top"><div class="badge"><i>BS</i><span>ベイフロント<br><b>フライトラボ</b></span></div><div class="utility"><span class="livebadge">飛行検証 1.6</span><button id="sound" aria-label="効果音" aria-pressed="true">音 ON</button><button data-dialog="help">操作ガイド</button></div></header>
+ <div class="identity"><p class="eyebrow">港湾整備庫　／　ピット 27</p><h1>BIRD<br>STRIKE<span>.</span></h1><p class="modelname">アクセル <small>×</small> ファルコン</p><p class="desc">直して、飛ばす。<br>古い双発機で、今日も海へ。</p><div class="spec"><span>標準構成 <b>103 kg</b></span><span>最高速 <b>418 km/h</b></span></div><button class="primary launch" id="launch" disabled>試験飛行<span>海上テスト空域</span></button></div>
+ <div class="garageTools"><div class="viewHint" id="viewHint">ドラッグで回転・ピンチで拡大</div>
+ <div class="garageBar"><div class="group modes" aria-label="鑑賞対象"><button data-show="combined" aria-pressed="true">装着</button><button data-show="pilot">選手</button><button data-show="pack">機体</button></div><div class="group angles" aria-label="視点"><button data-angle="front">正面</button><button data-angle="side">側面</button><button data-angle="rear">背面</button><button data-angle="reset" aria-label="全体に戻す">全体</button></div><button id="mount" aria-pressed="false" aria-label="武装の取付側を変える">武装 <b>右</b></button><button id="wing" aria-pressed="false">翼収納</button></div></div>
+</section>
+<section class="fly ui" aria-label="海上試験飛行" hidden>
+ <header class="flightTop"><button id="back">整備庫</button><div class="nav"><small>ベイフロント試験空域</small><b id="gate">離陸中</b></div><div class="utility"><button id="demo" aria-pressed="false">自動デモ</button><button data-dialog="lab">試験項目</button></div></header>
+ <div class="reticle" id="reticle" aria-hidden="true"><i></i><b></b><strong id="hitStamp"></strong></div><div id="targetLock" class="targetLock" aria-hidden="true" hidden><span>捕捉</span></div><section id="shootDiag" class="shootDiag" aria-label="射撃診断" hidden></section>
+ <div class="callout" id="notice" aria-live="polite" hidden></div>
+ <div class="flightBottom"><div class="flightInput leftInput" id="steer"><div id="pad" role="group" tabindex="0" aria-label="操縦パッド"><span>↑</span><span>−</span><span>＋</span><span>↓</span><i id="nub"></i></div><div class="quick"><button data-trigger="up" aria-label="急上昇">急上昇</button><button data-trigger="down" aria-label="急降下">急降下</button></div></div>
+ <div class="gauges"><div class="readout"><strong id="speed">0</strong><span>km/h</span></div><div class="instrument"><span class="alt" id="alt">高度 0 m</span><div class="meterRow" aria-label="ブースト残量"><span>BOOST</span><i class="meter"><b id="boostBar"></b></i></div></div><div id="modeBadge" aria-live="off" hidden></div></div>
+ <div class="flightInput rightInput" id="actions"><div class="aux"><button data-trigger="sub" id="subButton" aria-label="試験ポッド"><span>サブ</span><small id="subNote">対象なし</small></button><button data-trigger="boost" id="boostButton" aria-pressed="false">ブースト</button></div><button id="fire" aria-label="メイン武装、長押し"><span>メイン</span><i class="meter"><b id="heatBar"></b></i><small id="heatNote">長押し</small></button></div></div>
+ <div id="replayLabel" class="replayLabel" hidden><b>側面リプレイ</b><span id="beat"></span></div><div class="flightHint" id="flightHint">左で操縦　右で射撃とブースト</div>
+</section>
+<div id="sheet" class="sheet" hidden><div class="scrim" data-close></div><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle">試験項目</h2><button data-close>閉じる</button></header><div id="sheetBody"></div></section></div>
+<div id="fatal" hidden role="alert"><b>3D描画を開始できませんでした。</b><p>WebGL対応のSafariまたはChromeで開き直してください。</p><button id="reload">再読み込み</button></div>
+</main><script type="module" src="./main.js?v=16"></script></body></html>
