@@ -40,6 +40,17 @@ export function makeGarage(){
  }
  for(const x of [-5.5,-2.8,0,2.8,5.5]) b(x,4.8,0,.13,.14,11.8,navy);
  for(const x of [-4.2,4.2]) b(x,4.87,0,2.13,.09,10.8,oyster);
+ // White emitter cards make warm enamel and cold machined metal distinct in close-up.
+ const diffuser=new T.MeshBasicMaterial({color:0xffefdb});
+ for(const side of [-1,1])for(const z of [-3.35,2.6]){
+  const x=side*3.91;
+  b(x,3.42,z,1.08,.16,2.18,navy);
+  b(x,3.323,z,.91,.027,1.93,diffuser);
+  b(x,3.319,z+.98,.92,.023,.059,brick);
+ }
+ const inspection=new T.Group();inspection.position.set(-3.31,.015,.46);inspection.rotation.y=.58;g.add(inspection);
+ const floorLabel=sign(inspection,0,0,0,1.08,.54,'A-27','RACE SERVICE');
+ floorLabel.rotation.x=-Math.PI/2;
  for(const x of [-5.63,5.63])for(let i=0;i<7;i++){
   b(x,.88,i*1.25-4.7,.09,1.64,1.21,i%3===1?teal:oyster);
   b(x,1.41,i*1.25-4.7,.11,.075,1.21,brick);
@@ -65,5 +76,44 @@ export function makeGarage(){
   b(x,.39,z,1.98,.76,1.1,m);for(let j=0;j<11;j++)b(x-.89+j*.17,.39,z-.557,.025,.62,.019,i%2===0?iron:chalk);
   if(i%3===0)b(x,1.14,z,1.98,.76,1.1,m);
  }
+ // The rear-quarter home camera looks across the opposite berth.
+ const berth=new T.Group();berth.position.set(-7.2,0,-20.6);berth.rotation.y=.18;g.add(berth);
+ const hull=new T.Shape();hull.moveTo(-10,0);hull.lineTo(-8,-.96);hull.lineTo(8.8,-.96);hull.lineTo(11.8,-.08);hull.quadraticCurveTo(12.6,.35,11.4,.67);hull.lineTo(-9.3,.67);hull.closePath();
+ const hullGeo=new T.ExtrudeGeometry(hull,{depth:3.2,steps:1,bevelEnabled:false,curveSegments:3});hullGeo.translate(0,0,-1.6);mesh(hullGeo,navy,0,.71,0,berth);
+ mesh(bx(18.3,.13,3.35),chalk,.25,1.42,0,berth);
+ mesh(bx(3.1,1.92,2.7),chalk,-6.8,2.27,0,berth);
+ mesh(bx(2.62,.43,2.73),teal,-6.92,2.88,0,berth);
+ mesh(bx(.2,1.3,.2),navy,-7.46,3.65,0,berth);
+ for(let j=0;j<8;j++){const x=-4.1+j*1.69;for(const q of [-.75,.75]){
+  mesh(bx(1.52,.65,1.32),[teal,sand,brick,oyster][j%4],x,1.74,q,berth);
+  if((j%3)!==1)mesh(bx(1.52,.58,1.32),[oyster,sand,red,teal][(j+2)%4],x,2.34,q,berth);
+ }}
+ const vessel=sign(berth,-4.3,1.0,1.61,2.8,.8,'B / 27','BAY FREIGHT');
+ b(0,-.02,-25,95,.043,23,leaf);crane(-16,-18,1.16);crane(7.1,-21,.90);
+ const toolbox=new T.Group();toolbox.position.set(-2.8,0,-2.7);toolbox.rotation.y=.50;g.add(toolbox);
+ mesh(bx(.76,.59,.50),red,0,.34,0,toolbox);mesh(bx(.83,.09,.58),iron,0,.66,0,toolbox);
+ mesh(bx(.37,.025,.07),chalk,0,.717,.09,toolbox);sign(toolbox,0,.35,.252,.42,.27,'27','PIT');
+ const windFlag=new T.Group();windFlag.position.set(3.7,2.91,3.9);g.add(windFlag);
+ b(3.7,1.63,3.9,.052,3.25,.052,navy);
+ const pennantTex=paintTex(256,96,(c,w,h)=>{
+  c.fillStyle='#1d4860';c.fillRect(0,0,w,h);c.fillStyle='#f5e8c9';c.fillRect(0,0,w,10);c.fillRect(0,h-10,w,10);
+  c.fillStyle='#e16241';c.fillRect(8,15,17,65);c.font='900 35px system-ui';c.fillStyle='#fff2d8';c.fillText('AILE',43,47);c.font='bold 14px system-ui';c.fillText('FLIGHT PARTNER',44,71);
+ });
+ const flag=mesh(new T.PlaneGeometry(1.12,.43,6,2),new T.MeshBasicMaterial({map:pennantTex,side:T.DoubleSide}),.56,0,0,windFlag);
+ const positions=flag.geometry.attributes.position;
+ g.userData.tick=(t)=>{windFlag.rotation.y=.69+.15*Math.sin(t*1.5);for(let i=0;i<positions.count;i++){const x=positions.getX(i);positions.setZ(i,Math.sin((x+.58)*6.2-t*5)*(x+.56)*.18);}positions.needsUpdate=true;};
  return g;
+}
+
+// Orbit targets live in rig-local space. Mirroring changes perspective, not the assembled model.
+export function garageFocus30(slot,{side='right',pilotId='axel',packId='falcon'}={}){
+ const hand=side==='left'?-1:1,heavy=packId==='ostrich',tall=pilotId==='bruno'?.12:0;
+ return ({
+  pilot:{yaw:-.14,elev:.135,distance:3.52,center:[0,1.37+tall,0]},
+  frame:{yaw:2.62,elev:.21,distance:4.12+(heavy?.28:0),center:[0,1.13,.19]},
+  main:{yaw:hand*1.37,elev:.18,distance:3.47+(heavy?.22:0),center:[hand*.51,1.15+tall*.42,.02]},
+  sub:{yaw:hand*2.5,elev:.27,distance:3.34,center:[hand*.18,1.28,.29]},
+  engine:{yaw:3.10,elev:.09,distance:3.24+(heavy?.18:0),center:[0,.97,.40]},
+  support:{yaw:-2.68,elev:.23,distance:3.35,center:[0,1.20,.40]}
+ })[slot]??null;
 }

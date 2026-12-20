@@ -1,0 +1,6 @@
+#raceCount{pointer-events:none;min-width:9rem}
+#raceCount em{font:750 clamp(10px,1.5vw,13px)/1.15 system-ui;letter-spacing:.04em;color:#ecf8fa;background:#163449e8;border:1px solid #8bb9c9;border-radius:4px;padding:.28em .66em;margin-top:.35em;text-shadow:none;white-space:nowrap}
+#raceCount[data-launch="perfect"] em{background:#ffdc81;border-color:#fff0bb;color:#172e3e}
+#raceCount[data-launch="go"] strong{color:#b2f7df}
+#raceMap .lap-pin39{fill:#fff3da;stroke:#182e3c;stroke-width:.6px;pointer-events:none}
+#raceMap .lap-pin39.is-final{fill:#ffcb61}

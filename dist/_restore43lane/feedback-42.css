@@ -1,0 +1,12 @@
+.shopFrames40{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-snap-type:x proximity}
+.shopFrames40 button{min-width:clamp(91px,18vw,164px);flex:1 0 0;scroll-snap-align:start;min-height:44px}
+.shopNew42{font:800 8px/1.1 system-ui;color:#fcda8a;font-style:normal;letter-spacing:.08em}
+#subButton[data-guard42="deflector"]{--race-charge:360deg!important;box-shadow:inset 0 0 0 2px #9ef3ff,0 0 13px #59b8e582}
+#subButton[data-guard42="ramshield"]{--race-charge:360deg!important;box-shadow:inset 0 0 0 2px #ffd38d,0 0 13px #b06f2e94}
+#fire[data-intercept42="1"]{box-shadow:inset 0 0 0 2px #b1ffe5,0 0 8px #70dbcc63}
+#raceLoad[data-auto42="active"]::after,#raceLoad[data-auto42="ready"]::after,#raceLoad[data-auto42="waiting"]::after{content:"AUTO";position:absolute;right:0;bottom:100%;font:bold 9px system-ui;color:#c1f4fc;background:#193043;padding:2px 4px;border-radius:4px;pointer-events:none}
+#raceLoad[data-auto42="active"]::after{color:#001518;background:#96fbff}
+#raceLoad[data-auto42="waiting"]::after{color:#c0c9ce;background:#32424a}
+.radarEcho42{fill:#92e6dd;stroke:#153a47;stroke-width:1.4}
+.radarEcho42[data-threat="1"]{fill:#ffdf92;stroke:#3e251c}
+.interceptCue42{position:absolute;pointer-events:none;width:17px;height:17px;transform:translate(-50%,-50%) rotate(45deg);border:2px dashed #adffe8;outline:1px solid #1b4e46;box-shadow:0 0 7px #85fde5;z-index:3}

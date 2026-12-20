@@ -1,0 +1,6 @@
+/* A small, temporary readout away from the two thumb decks. */
+.fly.racing .identityChip36{position:absolute;z-index:2;pointer-events:none;top:69%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#eff7f8;background:#152d38ec;border:1px solid #c7ebec88;border-left:3px solid var(--pilot-cue36,#68bedb);border-radius:4px;padding:2px 6px;font:700 10px/1.16 system-ui;letter-spacing:.035em}
+.fly.racing .identityChip36[hidden],.fly.racing .raceHud[data-priority30=danger] .identityChip36,.fly.racing[data-rear=true] .identityChip36{display:none!important}
+.fly.racing .identityChip36[data-phase=ready]{border-top-style:dashed;color:#cde0e5}
+.fly.racing .identityChip36[data-phase=ended]{opacity:.75}
+@media (max-height:345px){.fly.racing .identityChip36{top:66%}}

@@ -1,0 +1,25 @@
+/* Momentary rear view is part of the weapons-side deck, never its grid. */
+#rear31Btn {display:none}
+.fly.racing #actions {position:relative}
+.fly.racing #actions #rear31Btn,.fly.racing.combat #actions #rear31Btn {
+ position:absolute; z-index:6; grid-area:auto; display:grid; place-items:center; top:-52px; right:0; left:auto;
+ width:44px; height:44px; min-width:44px; min-height:44px; padding:0; border-radius:9px; line-height:1;
+ background:#22465ccc; border:1px solid #bcdfd9bc; color:#f1faee; pointer-events:auto; touch-action:none;
+ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+.fly.racing.mirror #actions #rear31Btn {left:0;right:auto}
+.fly.racing #actions #rear31Btn[aria-pressed=true] {background:#f2c78c;color:#163144;text-shadow:none}
+.fly.racing #actions #rear31Btn:active {transform:none}
+#rear31Btn svg {width:29px;height:24px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#rear31Label {position:absolute;top:64px;left:50%;transform:translateX(-50%);padding:3px 7px;background:#203d50de;border:1px solid #b6d5ce;border-radius:5px;color:#fff1d7;font:800 11px/1 system-ui;letter-spacing:.12em}
+.fly.racing[data-rear=true] :is(#raceAperture,#raceTags,#combatTarget,.raceHitMark,.raceSubMark,.raceBoresight,.raceLane226,.raceItem226,.viewToast,.racePickup,#raceSignals) {display:none!important}
+#raceHud[data-attack-boost="charge"] #racePower i,#raceHud[data-attack-boost="pass"] #racePower i {background:#ffdf8f;box-shadow:0 0 3px #ffdc87}
+#raceHud[data-attack-boost="pass"] #racePower {outline:1px solid #ffda8b;outline-offset:1px}
+.fly.racing #combatTarget[data-attack-open="true"] {width:calc(var(--size25,44px) + 13px);height:calc(var(--size25,44px) + 13px)}
+@media(orientation:portrait){#rear31Label {top:105px}}
+/* The mirrored deck shares the left side with the expanded standings. Put the
+   mirror toward the deck's inside edge so it cannot cover the standings. */
+.fly.racing.mirror #actions #rear31Btn {left:auto;right:0}
+@media (orientation:landscape) and (max-height:345px) {
+ .fly.racing.mirror #actions #rear31Btn {left:calc(25vw - var(--deck-l) + 4px);right:auto}
+}

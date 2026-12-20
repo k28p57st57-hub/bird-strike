@@ -1,0 +1,5 @@
+/* Readiness uses the existing pad and brake; no new control or HUD panel. */
+.fly.racing #pad[data-roll38]::after{content:"";position:absolute;pointer-events:none;inset:7px;border:2px solid transparent;border-top-color:#c2faf7;border-radius:50%;transform:rotate(45deg);filter:drop-shadow(0 1px 1px #092c40);opacity:.76}
+.fly.racing #pad[data-roll38=active]::after{border-top-color:#fff3a9;opacity:1}
+.fly.racing #pad[data-roll38=wait]::after{border-top-color:#627e8c;opacity:.58}
+.fly.racing #brakeButton[data-brake38=active]{box-shadow:inset 0 0 0 2px #fff0ac,0 0 0 1px #553d17}

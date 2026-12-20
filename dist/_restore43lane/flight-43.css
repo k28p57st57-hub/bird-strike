@@ -1,0 +1,14 @@
+.fly #rollButton41 {--air-edge:#c9d9ff;min-inline-size:61px;min-block-size:46px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+.fly #rollButton41::after{background:conic-gradient(var(--air-edge) var(--roll41,360deg),#121b2d 0)}
+.fly #rollButton41[data-roll41=roll]{--air-edge:#ffc880;background:#7f4b2a;border-color:#ffcb87}
+.fly #rollButton41[data-roll41=left],.fly #rollButton41[data-roll41=right]{--air-edge:#7cf5e5;background:#0e5d64;border-color:#a8ffef}
+.fly #rollButton41[data-roll41=off]{opacity:.64}
+.fly #rollButton41[data-gesture43=left]{box-shadow:inset 5px 0 #a2f8e8}
+.fly #rollButton41[data-gesture43=right]{box-shadow:inset -5px 0 #a2f8e8}
+.fly #rollButton41[data-gesture43=held]{box-shadow:inset 0 0 0 3px #aca9ef88}
+.fly #rollButton41[data-deny43="1"]{border-color:#ffc098;color:#ffe3c2}
+.fly #rollButton41[data-impact43=out]{box-shadow:0 0 0 2px #ffcf8a,0 0 12px #ffc16682}
+.fly #rollButton41[data-impact43=in]{box-shadow:0 0 0 2px #ffad9b}
+.fly #rollButton41[data-impact43=dodge]{box-shadow:0 0 0 2px #a3ffe9,0 0 10px #9affd97c}
+.fly #rollButton41[data-roll41=ready] #rollNote41{color:#ddf5ff}
+.fly #rollButton41[data-roll41=wait] #rollNote41,.fly #rollButton41[data-roll41=off] #rollNote41{color:#e1d8fa}

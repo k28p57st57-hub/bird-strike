@@ -1,0 +1,86 @@
+/* 3.3 parts counter: the instrument strip and save line stay pinned; only the
+   reading body scrolls. The right-hand part of the pit is still live 3D. */
+.sheet.loadoutSheet #sheetBody.kitEditor33{grid-template-rows:auto minmax(0,1fr) auto;min-width:0}
+.sheet.loadoutSheet #sheetBody.kitEditor33:not(:has(.kitFixed33)){grid-template-rows:minmax(0,1fr) auto}
+.sheet.loadoutSheet .kitEditor33 :is(button,select){min-height:44px;margin:0}
+.sheet.loadoutSheet:has(.kitEditor33) .kitHeader30{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px;min-height:46px;padding-inline:5px}
+.sheet.loadoutSheet:has(.kitEditor33) .kitHeader30 h2{font-size:14px;white-space:nowrap;line-height:1}
+.sheet.loadoutSheet .kitHeader30 :is(button,select){min-height:44px;min-width:44px;margin:0;padding-inline:4px;font-size:12px;line-height:1.1}
+.sheet.loadoutSheet .kitHeader30 select{width:100%;font-size:14px;font-weight:700;background:#fff8e5;color:#15384a;border:1px solid #7899a1;border-radius:4px}
+.sheet.loadoutSheet .kitHeader30:not(:has(select)){grid-template-columns:auto 1fr auto}
+.kitEditor33 .kitFixed33{min-width:0;background:#f4eddb;border-bottom:1px solid #819fa3;padding:4px 7px 2px}
+.kitEditor33 .kitSelectRow33{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;min-width:0;align-items:stretch}
+.sheet.loadoutSheet .kitEditor33 .kitSelectRow33 button{min-width:44px;border:1px solid #a4bdbb;padding:2px 6px;background:#fbf9ec;color:#15384a;border-radius:4px;white-space:normal}
+.sheet.loadoutSheet .kitEditor33 .kitSelectRow33 button:not(.kitCandidate33){font-size:27px;line-height:1}
+.sheet.loadoutSheet .kitEditor33 .kitSelectRow33 .kitCandidate33{display:grid;align-content:center;justify-items:start;text-align:left;min-width:0;background:#e3eee7;border-inline-start:4px solid #2b6e77;box-shadow:none}
+.kitCandidate33 strong{font-size:17px;line-height:1.15;overflow-wrap:anywhere;max-width:100%}
+.kitCandidate33 small{font-size:10px;font-weight:800;line-height:1.1;color:#28596b;margin-top:2px}
+.kitFocus33{display:flex;align-items:center;justify-content:space-between;min-width:0;padding:3px 5px;line-height:1.2;gap:3px;border-bottom:1px solid #bdcec8}
+.kitFocus33 b{font-size:14px;overflow-wrap:anywhere;color:#17384c}
+.kitFocus33 span{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;flex:none;color:#325b57}
+.kitFixed33:has(.kitTray33) .kitFocus33{border-bottom:none}
+.kitEditor33 .kitPanel30{touch-action:pan-y;overscroll-behavior:contain;scrollbar-gutter:stable;padding:4px 7px 8px}
+.kitEditor33 h3{font-size:15px;line-height:1.16;margin:8px 0 5px}
+.kitEditor33 .kitPanel30 p{margin:3px 0;font-size:14px;line-height:1.42;overflow-wrap:anywhere}
+.kitMetrics33{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.kitMetric33{display:grid;min-width:0;align-content:start;padding:4px 5px;background:#e6eee6;border-radius:3px;border:1px solid #c3d5cc}
+.kitMetric33 small{font-size:12px;line-height:1.12;font-weight:750;color:#315a65;overflow-wrap:anywhere}
+.kitMetric33 small.note33{font-weight:550;font-size:14px;margin-top:4px;line-height:1.29}
+.kitMetric33 strong{font-size:16px;line-height:1.16;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kitFacts33{margin:0;padding:4px 7px;border-inline-start:3px solid var(--selected33,#487c83);background:#ebeee1;border-radius:3px}
+.kitFacts33 div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px;padding:4px 0;border-bottom:1px solid #b7c5b8}
+.kitFacts33 div:last-child{border-bottom:0}
+.kitFacts33 dt,.kitFacts33 dd{font-size:14px;margin:0;line-height:1.38;overflow-wrap:anywhere}
+.kitFacts33 dt{color:#315e66;font-weight:850}
+.kitCompareTable33,.kitCompareTable33 dd{margin:0}
+.kitCompareTable33>div{display:grid;grid-template-columns:minmax(5em,1fr) minmax(0,1.9fr);align-items:start;gap:4px;border-bottom:1px solid #c2cfc3;padding:3px 0}
+.kitCompareTable33 dt{font-size:14px;font-weight:850;line-height:1.2}
+.kitCompareTable33 dd{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.15}
+.kitCompareTable33 dd strong{font-size:16px;line-height:1.18;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kitCompareTable33 dd span{font-size:12px;font-weight:750;color:#395968;white-space:nowrap}
+.kitCompareTable33 [data-judgment="不利"] dd span{color:#95341f}
+.kitCompareTable33 [data-judgment="有利"] dd span{color:#176045}
+.kitCompareTable33.brief33>div{padding:2px 0}
+.kitCompareTable33.brief33>div:last-child{border-bottom:0}
+.kitCompareTable33.brief33 dt{font-size:12px}
+.kitCompareTable33.brief33 dd strong{font-size:16px}
+.kitFixed33 p.kitNoDiff33{font-size:12px;margin:2px 0;color:#315663}
+.kitEditor33 .kitTray33{padding:3px;border:1px solid #a9c1bc;border-radius:5px;background:#e5eee4}
+.sheet.loadoutSheet .kitEditor33 .kitRoster32 button{min-height:44px;font-size:14px}
+.kitEditor33 .kitRoster32 b{font-size:14px}
+.kitEditor33 .kitRoster32 button img{width:23px;flex-basis:23px;height:31px}
+.sheet.loadoutSheet .kitEditor33 .kitOverview30 button b{font-size:14px;color:inherit}
+.sheet.loadoutSheet .kitEditor33 .kitCommit26 button{font-size:14px;font-weight:850;min-width:44px}
+.sheet.loadoutSheet .kitEditor33 .kitCommit26 button:disabled{color:#571f15;background:#ead1c5;border-color:#a35b46;opacity:1}
+.kitEditor33 .kitFoot30{padding:3px 5px 4px;gap:3px}
+.kitEditor33 .kitFoot30 .kitLoad26{line-height:1.1;font-variant-numeric:tabular-nums;font-size:14px}
+.kitEditor33 .kitLoad26 strong{font-size:16px}
+.kitEditor33 .kitFoot30 .kitLoad26 span{font-size:14px}
+.sheet.loadoutSheet .kitEditor33 .love32{font-size:14px;padding-inline:6px;margin-top:4px;max-width:100%;white-space:normal}
+.sheet.loadoutSheet .kitEditor33 .presets26 :is(input,button,label){font-size:14px}
+.sheet.loadoutSheet .kitEditor33 .presets26 label{overflow-wrap:anywhere}
+.garage .homeKit33{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:3px}
+.garage .homeKit33 button{min-width:44px;min-height:44px;margin:0;padding:3px 5px;text-align:left;white-space:normal;border-radius:4px;color:#16384b;background:#e2ede6;border-color:#9bb7b6;border-inline-start:3px solid #ce864b;line-height:1.1}
+.garage .homeKit33 button:last-child{background:#20495c;color:#fff5e0;border-color:#20495c;text-align:center;font-size:12px}
+.garage .homeKit33 button small{display:block;font-size:10px;margin-bottom:1px;color:#345763}
+.garage .homeKit33 button b{display:block;font-size:14px;overflow-wrap:anywhere}
+@media(orientation:landscape){
+ .sheet.loadoutSheet:has(.kitEditor33) section{width:min(475px,53vw)}
+ .sheet.loadoutSheet:has(.kitEditor33) section.kitWide33{width:min(555px,62vw)}
+ .sheet.loadoutSheet:has(.kitEditor33) #wrapViews26 button{margin:0 2px 0 0;min-width:44px;min-height:44px}
+}
+@media(orientation:portrait){
+ .sheet.loadoutSheet:has(.kitEditor33) section.kitWide33{height:min(72svh,560px)}
+ .sheet.loadoutSheet:has(.kitEditor33) #wrapViews26 button{min-width:44px;min-height:44px}
+}
+@media(max-width:740px) and (orientation:landscape){
+ .garage .homeKit33{grid-template-columns:repeat(2,minmax(0,1fr)) 54px}
+ .garage .homeKit33 button{padding-inline:3px}
+ .garage .homeKit33 button:last-child{font-size:11px}
+ .kitCompareTable33.brief33>div{grid-template-columns:minmax(4.3em,1fr) minmax(0,2.9fr)}
+ .kitEditor33 .kitRoster32 button svg{width:18px}
+}
+.kitChanged33{padding:3px 7px;background:#e8eee3;border:1px solid #c4d0c4;border-radius:3px;margin:3px 0}
+.kitChanged33 div{display:grid;grid-template-columns:minmax(4.5em,1fr) minmax(0,2.2fr);gap:4px;padding:2px 0}
+.kitChanged33 :is(dt,dd){font-size:14px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.kitChanged33 dt{font-weight:850}

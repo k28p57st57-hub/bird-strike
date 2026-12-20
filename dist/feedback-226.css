@@ -1,0 +1,64 @@
+/* BIRD STRIKE 2.26: a compact pictographic layer, never a full-screen flash. */
+.combatThreat,.combatPass226{width:clamp(104px,17vw,160px);height:auto;aspect-ratio:1;display:block;pointer-events:none;transform:translate(-50%,-50%);position:absolute;z-index:3}
+.combatThreat[hidden],.combatPass226[hidden],.raceLoadDelta[hidden],.raceEdgeCooldown[hidden]{display:none!important}
+.combatThreat svg,.combatPass226 svg{width:100%;height:100%;overflow:visible;display:block}
+.combatThreat path,.combatPass226 path{fill:none;stroke:var(--warning-color,#ffcf85);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 2px #4a241b)}
+.combatThreat[data-danger=urgent]{--warning-color:#ffe1aa}
+.combatThreat[data-danger=damage]{--warning-color:#ff826a}
+.combatThreat[data-danger=damage] path{stroke-width:3}
+.combatThreat[data-kind=missile] path{stroke-width:2.7}
+.combatThreat[data-kind=sub][data-danger=damage] path{stroke-width:3.5}
+.combatThreat[data-kind=contact][data-danger=damage]{--warning-color:#ffe0ab}
+.combatThreat[data-kind=obstacle][data-danger=damage]{--warning-color:#f49876}
+.combatThreat b{display:none}
+.combatThreat[data-danger=lock] b{display:block;position:absolute;top:90%;left:50%;transform:translateX(-50%);color:#d0e3eb;border-color:#809da9;border-radius:4px;font-size:.61rem}
+.combatPass226 path{stroke:#fff;stroke-width:2;filter:drop-shadow(0 1px 2px #2e657a)}
+#raceLoadMeter{position:relative}
+.raceLoadDelta{position:absolute;inset:0 auto 0 0;background:#fff4dd;min-width:1px}
+.raceRank[data-edge-active="1"] .raceReadout{box-shadow:0 0 4px 1px #ec573e,inset 0 0 7px #fd764d80;outline:1px solid #ff9479;border-radius:3px}
+.raceEdgeCooldown{position:absolute;right:3px;top:5px;display:flex;align-items:center;gap:3px;transform:translateX(calc(100% + 5px));color:#fbf2e8;white-space:nowrap;background:#172d39ce;padding:2px 4px;border-radius:4px;font-size:.52rem;line-height:1.15}
+.raceEdgeCooldown i{width:13px;height:13px;border-radius:50%;display:inline-grid;place-items:center;background:conic-gradient(#ff9f83 var(--edge-left,0deg),#233c46 0);box-shadow:0 0 0 1px #bd999180}
+.raceEdgeCooldown i:after{content:"";width:7px;height:7px;border-radius:50%;background:#263742}
+.raceRank[data-edge-active="1"] .raceEdgeCooldown{color:#ffd5ba;border:1px solid #ff9378}
+@media(max-height:405px) and (orientation:landscape){.combatThreat,.combatPass226{width:clamp(98px,16vw,136px)}.raceEdgeCooldown b{display:none}}
+/* 2.3 / visor: threat only, impacts are drawn on the actual shell. */
+.combatThreat{width:clamp(116px,19vw,160px)}
+.combatThreat path{stroke:#ffe099;stroke-width:2.2;filter:none}
+.combatThreat .threatOutline23{stroke:#182a37;stroke-width:4.8;opacity:.78}
+.combatThreat[data-danger=urgent] path:not(.threatOutline23){stroke:#fff0bf;stroke-width:2.75}
+.combatThreat[data-kind=missile] path:not(.threatOutline23){stroke:#ffb778;stroke-width:2.6}
+.combatThreat[data-kind=lock] path{stroke-dasharray:2.2 4.8}
+.combatThreat[data-kind=lock] path:not(.threatOutline23){stroke:#e6f6e2;opacity:.58;stroke-width:1.25}
+.combatThreat[data-danger=lock] b{display:none}
+.combatTarget[data-impact=true] i{transform:scale(.77);border-color:#fef9db}
+.combatTarget i{transition:transform 80ms ease-out,border-color 65ms linear}
+.raceHitMark{transform:translate(16px,-100%);font-size:12px;letter-spacing:.03em}
+
+/* High targets leave the center flight director clear. */
+.raceHitMark[data-side=left]{transform:translate(calc(-100% - 16px),-100%)}
+.raceHitMark[data-top=true]{margin-top:6px}
+.raceSubMark[data-low=true]{transform:translate(-50%,115%)}
+.raceSubMark[data-low=true][data-over=true]{transform:translate(-50%,250%)}
+
+/* 2.4 / mechanical reaction and readable heat. The rail stays above the thumb. */
+.fly.racing.combat #actions #fire{--thermal-ink:#fff1c4}
+.fly.racing.combat #actions #fire[data-thermal=warm]{--thermal-ink:#ffe17c}
+.fly.racing.combat #actions #fire[data-thermal=hot]{--thermal-ink:#ff965d}
+.fly.racing.combat #actions #fire[data-thermal=critical]{--thermal-ink:#ff695e;border-color:#ff8b6e}
+.fly.racing.combat #actions #fire[data-thermal=cooling]{--thermal-ink:#b9f2ff}
+.fly.racing.combat #actions #fire::after,.fly.racing.combat #actions #fire[data-thermal=hot]::after{--ring:var(--thermal-ink)}
+.raceHeatRail24{position:absolute;inset:3px 10px auto;height:3px;border-radius:3px;background:#112636c9;box-shadow:0 0 0 1px #d8e5db62;pointer-events:none;overflow:hidden;z-index:1}
+.raceHeatRail24 i{display:block;height:100%;background:var(--thermal-ink);transform-origin:left;box-shadow:0 0 4px var(--thermal-ink)}
+.fly:not(.combat) .raceHeatRail24{display:none}
+.fly.racing.combat #actions #fire[data-thermal=critical] .raceHeatRail24{animation:thermalPulse24 .42s ease-in-out infinite alternate}
+@keyframes thermalPulse24{to{opacity:.60}}
+.combatTarget[data-break=tracking] i{transform:scale(.86);border-color:#ffd196}
+.combatTarget[data-break=closing] i{transform:scale(.70);border-color:#ffab72}
+.combatTarget[data-break=broken] i{transform:scale(.85);border-color:#ff9966;border-style:solid dashed;border-block:0;border-radius:2px}
+.raceBreakTag24{position:absolute;z-index:3;pointer-events:none;transform:translate(18px,-110%);white-space:nowrap;font:950 14px/1 system-ui;letter-spacing:.015em;color:#fff1ca;background:#39222dec;border-left:2px solid #ffac68;padding:4px 5px 4px 6px;border-radius:2px;box-shadow:0 1px 3px #192838;text-shadow:0 1px 2px #1f1823}
+.raceBreakTag24[data-side=left]{transform:translate(calc(-100% - 18px),-110%)}
+.raceBreakTag24[data-low=true]{margin-top:14px}
+.raceBreakTag24[hidden]{display:none}
+.combatFeedback[data-type=pass]{color:#fff1b6;border-color:#ffc47a;background:#543126eb;letter-spacing:.08em}
+.combatFeedback[data-type=stagger]{color:#ffe6ce;border-color:#c79184;background:#473045ed}
+@media(prefers-reduced-motion:reduce){.fly.racing.combat #actions #fire[data-thermal=critical] .raceHeatRail24{animation:none}.combatTarget i{transition:none}}

@@ -1,0 +1,64 @@
+/* Tiny, hollow target symbology. Contrast comes from paired dark/red strokes, not a fill. */
+.focusSight35,.subSight35,.hitCue35{display:none}
+.combatStyle35 .hitCue35{display:block;position:absolute;width:42px;height:42px;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.combatStyle35 .hitCue35[hidden]{display:none}
+.combatStyle35 .hitCue35 svg,.combatStyle35 .focusSight35{width:100%;height:100%;overflow:visible}
+.combatStyle35 .hitCue35 path{fill:none;stroke:#fff7d1;stroke-width:2.5;filter:drop-shadow(0 0 1px #24172a)}
+.combatStyle35 .hitCue35 b{position:absolute;top:0;left:100%;color:#fff7d1;font:750 11px/1 system-ui;text-shadow:0 1px 2px #281b23}
+.fly.racing.combat .combatStyle35 #combatTarget[data-lock=true]{
+ width:var(--focus35-size,44px);height:var(--focus35-size,44px);
+ border:0;box-shadow:none;filter:none;isolation:isolate;
+}
+.combatStyle35 #combatTarget .focusSight35{display:block}
+.combatStyle35 #combatTarget i{display:none}
+.combatStyle35 .focusSight35 :is(path,use,circle){vector-effect:non-scaling-stroke}
+.combatStyle35 .focusSight35 .lens35{
+ fill:none;stroke:#ffb0ae;stroke-width:1.05;opacity:.68;
+ filter:drop-shadow(0 0 .8px #472331);
+}
+.combatStyle35 .focusSight35 .claws35{
+ fill:none;stroke:#ff5956;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+ filter:drop-shadow(0 0 1px #361b28);
+}
+.combatStyle35 .focusSight35 .claw35{transition:transform 70ms linear}
+.combatStyle35 .claw35.nw{transform:translate(var(--focus35-claw),var(--focus35-claw))}
+.combatStyle35 .claw35.ne{transform:translate(calc(-1 * var(--focus35-claw)),var(--focus35-claw))}
+.combatStyle35 .claw35.sw{transform:translate(var(--focus35-claw),calc(-1 * var(--focus35-claw)))}
+.combatStyle35 .claw35.se{transform:translate(calc(-1 * var(--focus35-claw)),calc(-1 * var(--focus35-claw)))}
+.combatStyle35 .focusSight35 .point35{fill:#ffdecb;filter:drop-shadow(0 0 1px #52142a)}
+.combatStyle35 #combatTarget[data-stage35=search] .focusSight35{opacity:.58}
+.combatStyle35 #combatTarget[data-stage35=search] .claws35{stroke-dasharray:4 4}
+.combatStyle35 #combatTarget[data-stage35=locking] .lens35{stroke-dasharray:8 3;opacity:.87}
+.combatStyle35 #combatTarget[data-stage35=locked] .claws35{stroke:#ff5246;stroke-width:2.5}
+.combatStyle35 #combatTarget[data-stage35=lost] .focusSight35{opacity:.29}
+.combatStyle35 #combatTarget[data-stage35=lost] .claws35{stroke-dasharray:3 4}
+.combatStyle35 #combatTarget[data-stage35=lost] b,.combatStyle35 #combatTarget[data-stage35=lost]::after{opacity:.50}
+.combatStyle35 .focusSight35 .hit35{fill:none;stroke:#fffad2;stroke-width:2.7;opacity:0;filter:drop-shadow(0 0 1px #4b2737)}
+.combatStyle35 #combatTarget[data-confirm35=true] .hit35{opacity:1}
+.combatStyle35 #combatTarget[data-break-flash=true] .claws35{stroke:#ffc284}
+.combatStyle35 .raceSubMark{
+ background:#142636e9;gap:3px;border-color:#9ce8fa95;border-radius:3px;
+ transform:translate(-50%,-135%);padding:2px 4px
+}
+.combatStyle35 .raceSubMark[data-over=true]{transform:translate(-50%,-245%)}
+.combatStyle35 .raceSubMark[data-low=true]{transform:translate(-50%,75%)}
+.combatStyle35 .raceSubMark[data-low=true][data-over=true]{transform:translate(-50%,230%)}
+.combatStyle35 .raceSubMark i{display:none}
+.combatStyle35 .subSight35{display:block;width:15px;height:15px;fill:none;stroke:#b4f4ff;stroke-width:1.9}
+.fly.racing[data-rear=true] #combatHud.combatStyle35 .raceSubMark[data-facing35=rear]:not([hidden]){display:flex!important}
+.fly.racing[data-rear=true] .combatStyle35 .hitCue35{display:none}
+.fly.racing .combatStyle35 #combatTarget[data-stage35=search] b{opacity:.7}
+.fly.racing.combat #actions #subButton[data-facing35=rear][data-ready="1"] small{color:#0d4660}
+.fly.racing.combat #actions #subButton[data-facing35=front][data-ready="1"] small{color:#273b3a}
+@media (prefers-reduced-motion:reduce){.combatStyle35 .focusSight35 .claw35{transition:none}}
+
+.fly.racing.combat #actions #subButton[data-facing35=rear][data-ready="1"]{background:linear-gradient(148deg,#e2faff,#94cdea)}
+
+.combatStyle35 .raceSubMark[data-distinct35="true"]{padding:1px 2px;transform:translate(-50%,-105%)}
+.combatStyle35 .raceSubMark[data-distinct35="true"][data-low=true]{transform:translate(-50%,68%)}
+.combatStyle35 .raceSubMark[data-distinct35="true"] b{display:none}
+
+/* Reserve the 44px rear-view control plus a 10px gutter on the normal weapons deck. */
+.fly.racing:not(.mirror) #combatHud.combatStyle35 .attackEdge30[data-edge=right] {
+ right:calc(var(--deck-r) + 54px);
+}

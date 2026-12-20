@@ -1,0 +1,152 @@
+/* Bayfront Cup cockpit: controls use the unchanged bottom touch deck.
+   Off-deck instruments are passive, and never reach the board cut line. */
+.fly.racing {
+ --deck-l: max(10px,calc(env(safe-area-inset-left) + 6px));
+ --deck-r: max(10px,calc(env(safe-area-inset-right) + 6px));
+ --deck-t: max(8px,calc(env(safe-area-inset-top) + 4px));
+ --race-tint26:#baf7e8;
+}
+.fly.racing .raceRank,.fly.racing .raceGuide,.fly.racing .raceMap,.fly.racing .rivalBoard26 {
+ background:linear-gradient(155deg,#1f4350f5,#102b3cf7);
+ box-shadow:0 3px 15px #08253949;
+ border:1px solid #b9dad398;
+ border-radius:6px 11px 11px 6px;
+}
+#raceHud[data-drafting=yes] .raceReadout {
+ box-shadow:inset 0 -2px #9ff1e9,0 0 9px #b0f0e48c;
+}
+.raceDraft26 {font:900 8px/1 system-ui;letter-spacing:.065em;color:#baf8ec;display:block;position:absolute;top:100%;left:30%;background:#143d4be8;border:1px solid #afefe0;border-radius:0 0 4px 4px;padding:3px 6px}
+.fly.racing .raceRank {
+ top:var(--deck-t);height:46px;min-height:46px;padding:0 7px;
+ left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 222px);display:flex;
+ flex-wrap:nowrap;gap:5px;align-items:stretch;border-left:4px solid #ffb97e;isolation:isolate;
+}
+.fly.racing .raceRankLine {
+ display:grid;align-content:center;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:0 7px;
+ min-width:89px;padding:3px 6px 3px 2px;background:#10263972;
+}
+.fly.racing .raceRankLine>div {grid-row:1/3;align-self:center;}
+.fly.racing .raceRankLine strong {font-size:1.45rem;color:#fff1cd}
+.fly.racing .raceRankLine small {line-height:1.1;align-self:center;color:#d2e9e6}
+.fly.racing .raceRank .raceReadout {
+ position:relative;min-width:107px;border:0;margin:0;padding:0 5px;align-items:center;
+}
+.fly.racing .raceReadout b {font:900 1.50rem/.95 system-ui;font-style:italic;letter-spacing:-.03em;color:#fff9eb}
+.fly.racing .raceReadout small{line-height:1.05;white-space:nowrap}
+.fly.racing .raceLoad {
+ min-width:108px;padding:0 4px;border:0;margin:0;align-content:center;column-gap:4px;row-gap:4px;
+}
+.fly.racing .raceLoad b {font-size:12px;letter-spacing:-.015em}
+.fly.racing #raceLoadMeter {height:4px;border-radius:2px}
+.fly.racing .raceGuide:has(#raceAction) {
+ top:calc(var(--deck-t) + 57px);max-width:calc(100% - 236px);min-width:136px;padding:4px 9px;
+ border-top-color:#fff1b0;height:42px;
+}
+.fly.racing .raceGuide[data-warn=true] {background:#492b2c; border-top-color:#ffa188}
+.fly.racing .raceGuide b {font-size:.87rem}
+.fly.racing .raceGuide small {font-size:.60rem}
+.fly.racing #raceHud .rivalBoard26 {
+ --cols26:1;--row25:18px;--col26w:88px;
+ top:var(--board-top26,calc(var(--deck-t) + 54px));left:var(--deck-l);right:auto;
+ width:calc(var(--col26w) * var(--cols26) + 6px);height:calc(var(--rows26,7) * var(--row25) + 22px);
+ font-size:10.5px; overflow:hidden;border-radius:6px;
+ pointer-events:none; isolation:isolate;
+}
+.fly.racing #raceHud[data-board-cols="2"] .rivalBoard26 {--cols26:2}
+.fly.racing.mirror #raceHud .rivalBoard26 {left:auto;right:var(--deck-r)}
+.rivalHead26{position:absolute;top:1px;left:0;right:0;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:space-between;background:#cfe8db18;letter-spacing:.03em;color:#f3eee1}
+.rivalHead26 small{font:850 9px/1 system-ui; color:#a7f1e2}
+.rivalBoard26 .rivalLoadRow25 {
+ top:18px;left:3px;right:auto;width:var(--col26w);grid-template-columns:12px 23px minmax(13px,1fr) 10px;
+ transform:translate(calc(var(--col26,0) * var(--col26w)),calc(var(--slot25) * var(--row25)));
+ transition:transform .11s ease-out;pointer-events:none;
+}
+.rivalBoard26 .rivalLoadRow25[data-near=yes]:not([data-target=yes]){background:#4f6d7138}
+.fly.racing #raceHud .raceMap {
+ display:block;left:auto;right:var(--deck-r);top:var(--deck-t);width:100px;height:59px;padding:2px 4px;
+}
+.fly.racing.mirror #raceHud .raceMap {left:var(--deck-l);right:auto}
+.fly.racing #raceHud .raceRadar,.fly.racing.mirror #raceHud .raceRadar,
+.fly.racing #raceHud[data-combat="1"] .raceRadar,.fly.racing.mirror #raceHud[data-combat="1"] .raceRadar {
+ --radar26:64px;--cols26:1;--offset26:calc(var(--deck-l) + 15px + var(--cols26) * 88px);
+ top:var(--radar-top26,69px);left:var(--offset26);right:auto;bottom:auto;
+ width:var(--radar26);height:var(--radar26);box-shadow:none;border:none;background:transparent;padding:0;
+}
+.fly.racing #raceHud[data-board-cols="2"] .raceRadar,.fly.racing.mirror #raceHud[data-board-cols="2"] .raceRadar{--cols26:2}
+.fly.racing.mirror #raceHud .raceRadar,.fly.racing.mirror #raceHud[data-combat="1"] .raceRadar {
+ left:auto;right:calc(var(--deck-r) + 15px + var(--cols26) * 88px);
+}
+.fly.racing #raceHud .raceRadar svg{width:100%;height:100%}
+.fly.racing #raceHud #raceAssist {display:none}
+.fly.racing .flightTop,.fly.racing.combat .flightTop {
+ inset:calc(var(--deck-t) + 65px) var(--deck-r) auto auto;z-index:5;
+}
+.fly.racing.mirror .flightTop,.fly.racing.combat.mirror .flightTop {
+ inset:calc(var(--deck-t) + 65px) auto auto var(--deck-l);
+}
+.fly.racing .flightReturn {display:flex;gap:4px}
+.fly.racing .flightReturn #back,.fly.racing .flightReturn #cameraQuick {min-width:44px;min-height:44px}
+.fly.racing .flightInput button,#app[data-mode=race] #pad {border-color:#b9d8d4c0}
+.fly.racing.combat #actions #fire {background:linear-gradient(156deg,#cf643b,#8a3926)}
+.fly.racing .flightBottom {touch-action:none}
+.fly.racing .combatEffects {top:calc(var(--deck-t) + 106px)}
+.fly.racing .raceSignals {top:calc(var(--deck-t) + 129px)}
+.fly.racing .viewToast {top:calc(var(--deck-t) + 153px)}
+@media(orientation:landscape) and (max-height:310px){
+ .fly.racing .raceRank {height:42px;min-height:42px}
+ .fly.racing .flightTop,.fly.racing.combat .flightTop {top:calc(var(--deck-t) + 55px)}
+ .fly.racing #raceHud .raceMap{height:50px;width:91px}
+}
+@media(orientation:landscape) and (max-width:585px){
+ .fly.racing .raceRank{max-width:none;left:var(--deck-l);transform:none}
+ .fly.racing.mirror .raceRank{left:auto;right:var(--deck-r)}
+ .fly.racing .raceGuide:has(#raceAction){min-width:104px}
+ .fly.racing #raceHud .raceRadar,.fly.racing.mirror #raceHud .raceRadar{--radar26:49px}
+}
+@media(orientation:portrait) {
+ .fly.racing .raceRank{max-width:none;width:max-content;left:var(--deck-l);transform:none}
+ .fly.racing.mirror .raceRank{left:auto;right:var(--deck-r)}
+ .fly.racing .raceRank .raceReadout{min-width:98px}
+ .fly.racing .raceGuide:has(#raceAction){top:calc(var(--deck-t) + 53px)}
+ .fly.racing #raceHud .raceMap{top:calc(var(--deck-t) + 105px);height:50px;width:83px}
+ .fly.racing .flightTop,.fly.racing.combat .flightTop{top:calc(var(--deck-t) + 160px)}
+ .fly.racing #raceHud .rivalBoard26{top:calc(var(--deck-t) + 104px)}
+ .fly.racing #raceHud .raceRadar,.fly.racing.mirror #raceHud .raceRadar{top:calc(var(--deck-t) + 176px);left:auto;right:var(--deck-r)}
+ .fly.racing.mirror #raceHud .raceRadar{right:auto;left:var(--deck-l)}
+ .fly.racing .raceLoad{min-width:85px}
+}
+@media(prefers-reduced-motion:reduce){.rivalBoard26 .rivalLoadRow25{transition:none}}
+
+/* Trackside result card leaves the right half to the winning-flight camera. */
+.raceResults {justify-items:start;background:linear-gradient(90deg,#101f2de8 0%,#122a3b91 47%,#102a3b24 88%)}
+.raceResults section {
+ width:min(490px,66vw);max-height:100%;display:flex;flex-direction:column;overflow:auto;padding:9px 12px 7px;
+ color:#143039;background:#fff5e4;border-color:#e7b569;border-top:5px solid #ce7043;border-radius:7px 14px 14px 7px;
+}
+.raceResults header {border-bottom:1px solid #183d4e26;padding-bottom:4px}
+.raceResults header>strong {
+ background:#153543;color:#ffebb7;border-radius:7px;padding:3px 8px;font-size:1.64rem;white-space:nowrap;
+}
+.raceResults h2 {font-size:1.25rem;font-style:italic;line-height:1.15}
+.raceResults .resultStats {gap:5px;align-items:center;justify-content:flex-start;margin-top:5px}
+.raceResults .resultStats span {padding:3px 5px;font-size:.68rem}
+.raceResults #finishTime {font-size:1.07rem;letter-spacing:-.02em}
+.raceResults #finishKit26 {margin:3px 0;font-weight:780;font-size:10px;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+#finishTelem26 {margin:4px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#finishTelem26>div,.podium26>div {padding:3px 4px;background:#e6eee2;border-radius:4px;border:1px solid #203e4726;}
+#finishTelem26 dt {font:700 9px/1.15 system-ui;color:#34525e}
+#finishTelem26 dd {margin:0;font:880 11px/1.2 system-ui;color:#163640}
+.podium26 {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:4px 0;font-size:10px;}
+.podium26>div {display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.podium26>div:first-child{background:#fee5ae}
+.podium26 b{font-weight:900;white-space:nowrap}
+.podium26 span{overflow:hidden;text-overflow:ellipsis}
+.raceResults #finishCombat,.raceResults #finishItems {font-size:.67rem;margin:2px 0;line-height:1.21}
+.raceResults #finishRows {min-height:26px;max-height:72px;flex-shrink:1;overflow:auto;margin:3px 0;padding:0}
+.raceResults #finishRows li {line-height:1.22;font-size:10.5px;padding:1px 3px}
+.raceResults footer {position:sticky;bottom:0;justify-content:start;background:#fff5e4;border-top:1px solid #294c522d;gap:5px;padding-top:4px;margin-top:3px}
+.raceResults footer>button {min-height:44px;padding:0 8px;white-space:nowrap}
+@media(orientation:portrait){.raceResults{justify-items:center}.raceResults section{width:100%;max-width:490px}}
+/* Once the finish panel is visible, the opposite half belongs to the replay camera. */
+.fly.racing:has(#raceResults:not([hidden])) :is(.flightTop,.flightBottom,.flightHint,#raceHud) {visibility:hidden}
+@media(prefers-reduced-motion:reduce){.rivalBoard26 .rivalLoadRow25,.raceDraft26{transition:none}}

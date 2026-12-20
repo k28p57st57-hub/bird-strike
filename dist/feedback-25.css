@@ -1,0 +1,85 @@
+/* Bayfront racing telemetry. Fixed passive instruments never consume a touch. */
+.rivalLoad25{
+ --row25:17.5px;--left25:max(8px,env(safe-area-inset-left));
+ position:absolute;top:max(97px,calc(env(safe-area-inset-top) + 91px));left:var(--left25);
+ display:block;width:100px;height:calc(7 * var(--row25) + 4px);
+ border:1px solid #a2c2c8aa;border-radius:5px;padding:2px 4px;
+ background:#0c2639eb;box-shadow:0 2px 7px #15282b60;pointer-events:none;
+ font:750 11px/1 system-ui;isolation:isolate;
+}
+.rivalLoad25[hidden]{display:none}
+.rivalLoadRow25{
+ --ink25:#9de2e4;
+ position:absolute;inset-inline:3px;top:1px;
+ display:grid;grid-template-columns:13px 24px minmax(16px,1fr) 10px;align-items:center;
+ height:var(--row25);border:1px solid transparent;border-radius:3px;gap:3px;padding:0 1px;
+ transform:translateY(calc(var(--slot25) * var(--row25)));transition:transform .11s ease-out;
+ color:#ecf9f5;
+}
+.rivalLoadRow25[hidden]{display:none}
+.rivalLoadRow25[data-target=yes]{border-color:#ffdf8a;background:#723e26a8;z-index:1}
+.rivalLoadRow25[data-load=effort]{--ink25:#ffb56c}
+.rivalLoadRow25[data-load=critical]{--ink25:#ff8276}
+.rivalLoadRow25[data-state=eject]{opacity:.51}
+.rivalLoadRow25 strong,.rivalLoadRow25 b{font-weight:800;font-variant-numeric:tabular-nums}
+.rivalLoadRow25 strong{color:#ffe090;text-align:right}
+.rivalLoadRow25 b{color:var(--number25,#deeeee);letter-spacing:-.032em}
+.rivalLoadRow25 .tinyLoad25{
+ position:relative;height:4px;isolation:isolate;
+ background:#8fb3b95c;outline:1px solid #bfdde248;border-radius:1px;overflow:hidden;
+}
+.rivalLoadRow25 .tinyLoad25::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 59%,#0c2639 60% 62%,transparent 63% 79%,#0c2639 80% 82%,transparent 83%)}
+.rivalLoadRow25 .tinyLoad25 i{display:block;width:100%;height:100%;background:var(--ink25);transform:scaleX(var(--load25,0));transform-origin:left}
+.rivalLoadRow25[data-load=effort] .tinyLoad25{height:5px}
+.rivalLoadRow25[data-load=critical] .tinyLoad25{height:6px;border-radius:0}
+.rivalLoadRow25[data-load=critical] .tinyLoad25 i{background:repeating-linear-gradient(130deg,#ffc198 0 2px,var(--ink25) 2.3px 5px)}
+.rivalStatus25{height:10px;text-align:center;color:#ffcb84;font-weight:950}
+.rivalLoadRow25[data-state=eject] .rivalStatus25{color:#ffe7ba}
+#combatTarget[data-lock=true]{
+ --sight25:#fff1ab; --stroke25:1.7px;
+ width:var(--size25,44px);height:var(--size25,44px);
+ background:none;transition:width .055s linear,height .055s linear;
+}
+#combatTarget[data-lock=true] i{
+ width:var(--corner25,12px);height:var(--corner25,12px);
+ inset:auto;position:absolute;box-sizing:border-box;border:0;border-radius:0;
+ transform:none;filter:drop-shadow(0 1px 1px #0c233a);opacity:var(--opacity25,.8);
+ border-color:var(--sight25);border-style:solid;
+}
+#combatTarget[data-lock=true] i:nth-of-type(1){left:0;top:0;border-width:var(--stroke25) 0 0 var(--stroke25)}
+#combatTarget[data-lock=true] i:nth-of-type(2){right:0;top:0;border-width:var(--stroke25) var(--stroke25) 0 0}
+#combatTarget[data-lock=true] i:nth-of-type(3){right:0;bottom:0;border-width:0 var(--stroke25) var(--stroke25) 0}
+#combatTarget[data-lock=true] i:nth-of-type(4){left:0;bottom:0;border-width:0 0 var(--stroke25) var(--stroke25)}
+#combatTarget[data-break=tracking]{--sight25:#ffd281}
+#combatTarget[data-break=closing],#combatTarget[data-break=broken]{--sight25:#ffac76;--stroke25:2.4px}
+#combatTarget[data-impact=true]{--sight25:#fff;--stroke25:2.8px}
+#combatTarget[data-lock=true]::after{left:24%;width:52%}
+.raceBoresight{width:11px;height:11px;background:linear-gradient(#fffff3,#fffff3) center/3px 3px no-repeat}
+.raceBoresight i{border:0;border-radius:0;inset:5px 0;opacity:.72;background:linear-gradient(90deg,#effcf6 0 15%,transparent 16% 84%,#effcf6 85%)}
+.combatThreat[data-directions=multiple]::after{content:attr(data-group-count);border:1px solid #f2b47a8f;position:absolute;top:7%;left:60%;font:800 10px/1 system-ui;color:#fee6ac;background:#3d2929;padding:2px 3px;border-radius:3px}
+.combatFeedback[data-type=ability]{border-color:#9de3f5;color:#d3f8ff;background:#173f58e8}
+.combatFeedback[data-type=wall]{color:#f3dfb0;border-color:#e5b881;background:#422e25e9}
+@media (orientation:landscape){
+ .fly.racing.combat .flightTop{left:max(110px,calc(env(safe-area-inset-left) + 102px));top:max(91px,calc(env(safe-area-inset-top) + 85px));right:auto}
+ #raceHud[data-combat="1"] .raceRadar,.fly.mirror #raceHud[data-combat="1"] .raceRadar{
+  --dim25:clamp(73px,10.4vw,87px);
+  top:max(160px,calc(env(safe-area-inset-top) + 154px));bottom:auto;
+  left:max(113px,calc(env(safe-area-inset-left) + 105px));right:auto;
+  width:var(--dim25);height:var(--dim25)
+ }
+ #raceHud[data-combat="1"] .raceRadar svg{width:100%;height:100%}
+}
+@media (orientation:landscape) and (max-height:369px){
+ .rivalLoad25{--row25:15px;top:max(91px,calc(env(safe-area-inset-top) + 85px))}
+ #raceHud[data-combat="1"] .raceRadar,.fly.mirror #raceHud[data-combat="1"] .raceRadar{--dim25:68px;top:max(151px,calc(env(safe-area-inset-top) + 146px))}
+}
+@media (orientation:landscape) and (max-height:320px){
+ .rivalLoad25{--row25:12.8px;top:max(86px,calc(env(safe-area-inset-top) + 81px));font-size:10px}
+ .fly.racing.combat .flightTop{top:max(81px,calc(env(safe-area-inset-top) + 75px))}
+ #raceHud[data-combat="1"] .raceRadar,.fly.mirror #raceHud[data-combat="1"] .raceRadar{--dim25:61px;top:max(139px,calc(env(safe-area-inset-top) + 134px))}
+}
+@media (orientation:portrait){
+ .rivalLoad25{width:95px;--row25:16.5px;top:max(147px,calc(env(safe-area-inset-top) + 141px))}
+ #raceHud[data-combat="1"] .raceRadar,.fly.mirror #raceHud[data-combat="1"] .raceRadar{left:auto;right:max(9px,env(safe-area-inset-right))}
+}
+@media(prefers-reduced-motion:reduce){.rivalLoadRow25,#combatTarget[data-lock=true]{transition:none}}

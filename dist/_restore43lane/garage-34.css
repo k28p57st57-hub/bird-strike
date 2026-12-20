@@ -1,0 +1,110 @@
+/* 27番ピット: full-stage assembly, split try-on, then a dedicated reader. */
+#sheet.loadoutSheet:has([data-garage-pane34]){align-items:stretch;justify-items:stretch;--pitGap34:clamp(6px,1.2vw,13px);--pitRail34:clamp(132px,24vw,229px);--pitList34:clamp(326px,55vw,622px);--pitGlass34:#132e3eec;--pitPaper34:#f8f5e5;--pitInk34:#173548}
+#sheet.loadoutSheet>section[data-garage-pane34]{width:100%;height:100%;max-height:100%;margin:0;background:none;border:0;border-radius:0;box-shadow:none;pointer-events:none;overflow:hidden}
+#sheet.loadoutSheet:has([data-garage-pane34]) .scrim{background:linear-gradient(180deg,#071c2a50,transparent 39%,transparent 54%,#102a3e86)}
+#sheet.loadoutSheet:has([data-garage-pane34])>section>header{min-height:49px;gap:8px;margin:0 0 3px;padding:1px 8px 2px 11px;border-bottom:2px solid #ce9c5a;border-radius:9px 9px 4px 4px;background:linear-gradient(104deg,#143142,#244858);pointer-events:auto}
+#sheet.loadoutSheet:has([data-garage-pane34]) header h2{display:flex;align-items:center;gap:11px;min-width:0;color:#fff4d9;font-size:17px;line-height:1.1}
+#sheet.loadoutSheet:has([data-garage-pane34]) header h2 small{color:#a8d7dc;font-size:11px;white-space:nowrap;letter-spacing:.07em}
+#sheet.loadoutSheet:has([data-garage-pane34]) header h2 strong{min-width:0;overflow-wrap:anywhere}
+#sheet.loadoutSheet:has([data-garage-pane34]) :is(header button,.kitEditor34 button,#wrapViews26 button){min-width:44px;min-height:44px;box-sizing:border-box;margin:0;padding:4px 8px;font:800 14px/1.2 system-ui,sans-serif;border-radius:6px;white-space:normal;text-align:center}
+#sheet.loadoutSheet:has([data-garage-pane34]) :is(header button,#wrapViews26 button){background:#193c4d;color:#fff3d6;border:1px solid #74939a}
+#sheet.loadoutSheet:has([data-garage-pane34]) .kitTopActions34{display:flex;gap:5px}
+#sheet.loadoutSheet #sheetBody.kitEditor34{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;min-width:0;min-height:0;padding:0;background:none;font:14px/1.35 system-ui,sans-serif;overflow:hidden}
+#sheet.loadoutSheet [data-garage-pane34="pick"] #sheetBody.kitEditor34,#sheet.loadoutSheet [data-garage-pane34="compare"] #sheetBody.kitEditor34{grid-template-rows:auto minmax(0,1fr) auto}
+.kitEditor34 :is(strong,td,th,dd,b){overflow-wrap:anywhere}
+.kitEditor34 svg{width:36px;height:30px;flex:none;fill:#9db6ac;stroke:#133347;stroke-width:1.1;stroke-linejoin:round;overflow:visible}
+.kitEditor34 img{width:34px;height:42px;object-fit:contain;flex:none}
+.pitBoard34{min-width:0;min-height:0;display:grid;grid-template-columns:var(--pitRail34) minmax(0,1fr) var(--pitRail34);gap:var(--pitGap34);padding:9px 0 6px}
+.pitRail34{align-self:center;display:grid;gap:7px;min-width:0}
+#sheet.loadoutSheet .kitEditor34 .pitRail34 button{display:grid;min-width:0;min-height:54px;grid-template-columns:auto minmax(0,1fr);place-items:center start;gap:6px;padding:3px 7px;text-align:left;background:var(--pitGlass34);border:1px solid #b9d6d2;border-inline-start:4px solid var(--kitTone,#7cbbae);color:#fff6db;pointer-events:auto}
+.pitRail34 button svg{fill:#71a096;stroke:#d7efdf}
+.pitRail34 button span{display:grid;gap:2px;min-width:0}
+.pitRail34 button small{font-weight:700;font-size:12px;color:#9bded3}
+.pitRail34 button strong{font-weight:900;font-size:16px;line-height:1.15}
+.pitStage34{min-width:0;display:grid;align-items:end;justify-items:center;text-align:center;pointer-events:none}
+.pitStage34>span{align-self:end;display:none;font-size:12px;color:#f8e7bc;text-shadow:0 1px 3px #0e2636;margin-bottom:49px}
+.kitFoot34{grid-row:-2;min-height:49px;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:3px 5px 3px 10px;background:#143142f5;border-top:2px solid #7fa99f;border-radius:4px 4px 9px 9px;color:#fff5db;pointer-events:auto}
+.load34{min-width:0;display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap;line-height:1.12;font-size:14px}
+.load34 strong,.load34 b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.load34[data-over=true]{color:#ffbf9a}
+.pitActions34{display:flex;align-items:center;gap:4px;flex:none}
+#sheet.loadoutSheet .kitEditor34 button:not(.primary){color:inherit}
+#sheet.loadoutSheet .kitEditor34 .pitActions34 button:not(.primary){background:#235266;border:1px solid #6f9ba1;color:#fff6dc}
+#sheet.loadoutSheet .kitEditor34 .primary{background:#eab66a;color:#192b37;border:1px solid #ffd08a;text-shadow:none}
+#sheet.loadoutSheet .kitEditor34 .primary:disabled{opacity:1;background:#6d433b;color:#ffe5cd;border-color:#b97e67;box-shadow:none}
+.slotNav34{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:3px;min-width:0;margin:0 0 4px;padding:3px;background:#153749e0;color:#fffae7;border-radius:5px;pointer-events:auto}
+#sheet.loadoutSheet .kitEditor34 .slotNav34 button{position:relative;min-width:44px;padding-inline:3px;background:#244858;border:1px solid #668893}
+#sheet.loadoutSheet .kitEditor34 .slotNav34 button[aria-pressed=true]{background:#d3e8d6;color:#092d38;border-color:#d6f9e0}
+.slotNav34 button span{position:absolute;inset:3px 3px auto auto;width:5px;height:5px;background:#ecb259;border-radius:50%}
+.pickWork34{min-height:0;min-width:0;display:grid;grid-template-columns:var(--pitList34) minmax(0,1fr);gap:var(--pitGap34);margin-bottom:4px}
+.pickPane34{display:grid;min-width:0;min-height:0;grid-template-rows:auto minmax(0,1fr);border:1px solid #adcbc2;border-radius:6px;overflow:hidden;background:var(--pitPaper34);color:var(--pitInk34);pointer-events:auto}
+.pickSummary34{background:#dce9dc;padding:4px 6px 5px;border-bottom:1px solid #99b8ad;display:grid;gap:3px;min-width:0}
+.pickTitle34{display:grid;gap:1px;min-width:0}
+.pickTitle34 strong{font-size:17px;line-height:1.13;display:block;color:#0c2d3a}
+.pickTitle34 span{font-size:14px;line-height:1.19;overflow-wrap:anywhere}
+.pickDelta34{display:flex;flex-wrap:wrap;gap:1px 9px;line-height:1.11;font-size:12px}
+.pickDelta34 span{white-space:nowrap;color:#245746}
+.pickDelta34 .down34{color:#843c2c}
+.pickDelta34 b{font-size:16px;font-variant-numeric:tabular-nums}
+.kitScroll34{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-gutter:stable}
+.pickCards34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;padding:4px}
+#sheet.loadoutSheet .kitEditor34 .pickCards34 button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:4px;min-width:44px;min-height:49px;text-align:left;padding:3px 4px;background:#fff9ec;border:1px solid #c5cbb9;border-inline-start:3px solid var(--kitTone,#72998f)}
+#sheet.loadoutSheet .kitEditor34 .pickCards34 button strong{font-size:14px}
+#sheet.loadoutSheet .kitEditor34 .pickCards34 button[aria-pressed=true]{background:#285568;color:#fff7df;border-block-color:#315966}
+#sheet.loadoutSheet .kitEditor34 .pickCards34 button[aria-pressed=true] svg{stroke:#e6eece;fill:#548e86}
+.pickCards34 strong,.pickCards34 small{display:block}
+.pickCards34 small{font-size:12px;font-weight:850;color:#3d6059}
+.pickCards34 button[aria-pressed=true] small{color:#bbe7c8}
+.pickModel34{pointer-events:none}
+#sheet.loadoutSheet .kitEditor34 .reader34{background:var(--pitPaper34);color:var(--pitInk34);border-radius:6px;pointer-events:auto;padding:8px 12px 11px;margin-bottom:4px}
+.reader34 h3{margin:2px 0 6px;font-size:17px;line-height:1.2}
+.reader34 p{font-size:14px;margin:4px 0 12px}
+.readerTitle34{display:flex;align-items:center;gap:8px;border-bottom:1px solid #a5beb0;padding:0 0 4px}
+.readerTitle34 span{font-size:19px}
+.readerGrid34{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:start}
+.readerGrid34 .kitMetrics33{margin:0 0 9px;align-items:start}
+.readerGrid34 .kitMetrics33 small{font-size:14px}
+.specFacts34{padding:4px 8px;margin:0 0 10px;background:#e4ede0;border-inline-start:3px solid #478078;border-radius:4px}
+.specFacts34 div{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:6px;padding:6px 0}
+.specFacts34 div+div{border-top:1px solid #a3bdb3}
+.specFacts34 :is(dt,dd){margin:0;font-size:14px;line-height:1.4}
+.specFacts34 dt{font-weight:900;color:#174d53}
+.compareScopes34{display:flex;gap:4px;padding:3px;margin-bottom:3px;background:#143749;color:#fff3da;border-radius:5px;pointer-events:auto}
+#sheet.loadoutSheet .kitEditor34 .compareScopes34 button{flex:1;background:#234a5c;border-color:#789492}
+#sheet.loadoutSheet .kitEditor34 .compareScopes34 button[aria-pressed=true]{background:#dceadb;color:#193740}
+.compareTable34{width:100%;margin:0 0 13px;border-collapse:separate;border-spacing:0;text-align:left;table-layout:fixed}
+.compareTable34 caption{text-align:left;font-size:17px;font-weight:900;margin-bottom:4px}
+.compareTable34 :is(td,th){padding:4px 5px;font-size:16px;font-variant-numeric:tabular-nums;border-bottom:1px solid #b2c4b9;vertical-align:top}
+.compareTable34 thead th{background:#dde9dc;font-size:14px;position:sticky;top:0;z-index:1}
+.compareTable34 tbody th{font-size:14px;width:25%}
+.compareTable34 small{display:inline-block;font-size:12px;margin-left:4px}
+.compareTable34 tr[data-judgment="不利"] td:last-child{color:#8d3823}
+.compareTable34 tr[data-judgment="有利"] td:last-child{color:#236041}
+.compareChanged34{display:flex;gap:4px 9px;flex-wrap:wrap;margin-bottom:8px}
+.compareChanged34 span{padding:4px;background:#e5ebd9;border-radius:4px}
+.presets34 input{min-height:44px;width:100%;padding:3px 5px;font-size:16px}
+.presetNote34{position:absolute;top:9px;right:12px;margin:0;background:#1b3b43;color:#fff8df;border-radius:5px;padding:5px 9px}
+#sheet.loadoutSheet:has([data-garage-pane34="overview"]) #wrapViews26{left:var(--pitRail34);right:var(--pitRail34);bottom:63px;text-align:center}
+#sheet.loadoutSheet:has([data-garage-pane34="pick"]) #wrapViews26{left:calc(var(--pitList34) + 12px);right:13px;bottom:63px}
+#sheet.loadoutSheet:has([data-garage-pane34]:not([data-garage-pane34="pick"],[data-garage-pane34="overview"])) #wrapViews26{display:none}
+#sheet.loadoutSheet:has([data-garage-pane34]) #wrapViews26>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+#sheet.loadoutSheet:has([data-garage-pane34="overview"]) #wrapViews26>div{justify-content:center}
+#sheet.loadoutSheet:has([data-garage-pane34]) #wrapViews26 aside{display:none}
+@media (orientation:portrait){
+ #sheet.loadoutSheet:has([data-garage-pane34]){--pitRail34:min(35vw,160px);--pitList34:100%}
+ #sheet.loadoutSheet>section[data-garage-pane34]{height:100%}
+ #sheet.loadoutSheet:has([data-garage-pane34]) header h2 small{display:none}
+ .pitBoard34{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(140px,1fr) auto;padding-top:0}
+ .pitStage34{grid-row:1;grid-column:1/-1}
+ .pitRail34{grid-row:2}
+ .pickWork34{grid-template-columns:1fr;grid-template-rows:minmax(80px,31%) minmax(0,1fr)}
+ .pickModel34{grid-row:1}.pickPane34{grid-row:2}
+ #sheet.loadoutSheet:has([data-garage-pane34="overview"]) #wrapViews26{left:auto;right:10px;top:57px;bottom:auto}
+ #sheet.loadoutSheet:has([data-garage-pane34="pick"]) #wrapViews26{left:auto;right:10px;top:110px;bottom:auto}
+ .readerGrid34{grid-template-columns:minmax(0,1fr)}
+ #sheet.loadoutSheet .kitEditor34 .reader34{padding-inline:6px}
+ .pitActions34{gap:3px}
+ #sheet.loadoutSheet .kitEditor34 .pitActions34 button{padding-inline:4px;min-width:44px}
+}
+@media (max-width:370px){.slotNav34{gap:2px}.pitBoard34{column-gap:4px}.pitRail34 button strong{font-size:14px}.load34 strong{font-size:14px}}
+.pickCards34{position:relative}

@@ -1,0 +1,97 @@
+#career40[hidden]{display:none!important}
+#career40{position:absolute;z-index:99;inset:0;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#0b2136a8;color:#e9f5f4;box-sizing:border-box}
+#career40[data-page="round"]{background:#132f4088}
+.careerPanel40{width:min(920px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #93b8bd;border-radius:17px;background:linear-gradient(125deg,#243e50 0,#172e38 70%,#182d3a 100%);box-shadow:0 12px 44px #08152588;font-variant-numeric:tabular-nums}
+.careerHero40{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid #90b0b659;background:linear-gradient(100deg,#365b65,#263d48 62%);}
+.careerHero40 small,.shopFrames40 small,.shopCopy40 small,.roundCards40 small,.rewardName40 small{font-size:10px;font-weight:800;letter-spacing:.12em;color:#ffe4a3}
+.careerHero40 h2{margin:1px 0;font-size:clamp(20px,3.3vw,33px);color:#fff;line-height:1.12;}
+.careerHero40 p{margin:4px 0 0;font-size:12px;color:#deefef}
+.careerHero40 aside{flex:none;display:flex;align-items:center;gap:10px;color:#ffdf94;}
+.careerPanel40 button{min-height:40px;border:1px solid #97bec188;border-radius:9px;background:#244554;color:#f3fbff;cursor:pointer;padding:5px 11px;font-weight:750;line-height:1.15;font-size:12px}
+.careerPanel40 button:focus-visible,.studio40:focus-visible{outline:2px solid #fadc8c;outline-offset:-2px}
+.careerPanel40 button:disabled{opacity:.48;cursor:default}
+.careerPanel40 button.primary{background:#ffe194;color:#182c38;border-color:#ffd275}
+.careerPanel40 .current40{border-color:#f8cf79;box-shadow:inset 0 -3px #fbd17c;background:#3e5353;color:#ffe9a2}
+.careerBody40{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-color:#79a6aa #284653;}
+.careerFoot40{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:7px;padding:6px 12px;padding-left:14px;border-top:1px solid #8ab6bd4d;background:#263e48;}
+.careerNote40{margin:0;flex:1;font-size:12px;color:#ffe3a3;}
+.gpEntry40{padding:10px 14px}
+.roundCards40{margin:0 0 9px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.roundCards40 li{background:#203843;border:1px solid #a4c4c455;border-radius:8px;padding:7px;display:grid;gap:3px;font-size:12px}
+.roundCards40 li[data-now=true]{border-color:#ffd681;}
+.roundCards40 span{color:#a7e9dc;font-size:10px}
+.gpInfo40{display:grid;grid-template-columns:1fr 1.45fr .7fr;gap:10px;font-size:12px;color:#d0e2e1;}
+.gpInfo40 b{color:#fcf0c8}
+.gpInfo40 p{margin:3px 0 0;line-height:1.42}
+.scoreBody40{padding:4px 10px}
+.scoreTable40{border-collapse:separate;border-spacing:0 1px;width:100%;text-align:center;font-size:12px;line-height:1.1;white-space:nowrap}
+.scoreTable40 thead{position:sticky;top:0;background:#273f4b;color:#d6e9e8;}
+.scoreTable40 tbody tr{background:#274951;}
+.scoreTable40 tbody tr:nth-child(even){background:#25444d}
+.scoreTable40 tbody tr.you40{background:#685636;color:#fff4d4}
+.scoreTable40 td,.scoreTable40 th{height:23px;padding:2px 5px;box-sizing:border-box}
+.scoreTable40 th:nth-child(2){text-align:left;}
+.scoreTable40 td small{font-size:10px;color:#c6dedd}
+.shop40{padding:6px 12px 8px}
+.shopFrames40{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.shopFrames40 button{display:grid;position:relative;align-items:center;text-align:left;gap:1px}
+.shopFrames40 button span{position:absolute;right:5px;top:6px;color:#b2eaca}
+.shopGrid40{display:grid;grid-template-columns:1.02fr 1fr;gap:9px;min-height:0}
+.shopExhibit40,.awardStage40 .studio40{position:relative;min-height:138px;height:clamp(138px,43dvh,365px);background:linear-gradient(#375d68,#1e3845);border:1px solid #9bc6c168;border-radius:10px;overflow:hidden;}
+.studio40{height:100%;width:100%;position:relative;touch-action:none}
+.studioCanvas40{display:block;width:100%;height:100%;}
+.shopExhibit40>span{position:absolute;pointer-events:none;bottom:5px;left:7px;padding:2px 5px;border-radius:4px;background:#193540dd;color:#e9dcaa;font-weight:700;font-size:10px}
+.shopRead40{min-width:0}
+.shopRead40 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.shopRead40 nav button{padding:3px 2px;}
+.shopCopy40{padding:5px;font-size:12px;}
+.shopCopy40 h3{margin:2px 0 3px;font-size:20px;line-height:1.05;}
+.shopCopy40 h3 span{font-size:12px;color:#f6dc9a}
+.shopCopy40 p{margin:4px 0;line-height:1.35;color:#e4eff1}
+.shopCopy40 .stats40{font-variant-numeric:tabular-nums;color:#bde6e1}
+.purchase40{padding:4px 15px;font-size:14px}
+.purchase40 ul{list-style:none;margin:3px 0;padding:0}
+.purchase40 li{display:flex;gap:10px;justify-content:space-between;padding:7px 3px;border-bottom:1px solid #93b8bd4f}
+.purchase40 p{color:#ffe29b}
+.awardStage40{padding:7px 10px}
+.awardStage40 .studio40{height:clamp(158px,58dvh,510px);width:100%;}
+.rewardStage40{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.rewardName40 h3{margin:3px 0;font-size:25px;color:#ffdfa0}.rewardName40 p{line-height:1.4;font-size:13px}
+.homeLaunch40{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+.homeLaunch40 .launch{width:100%;padding:6px 7px;min-width:0;text-align:left}
+.homeLaunch40 .launch span{white-space:normal;font-size:10px}
+.home40Credit{font-size:11px;font-weight:850;color:#ffe6a4;white-space:nowrap}
+.home40Shop{padding:5px 8px!important;min-height:34px;background:#e6d097!important;color:#172e3e!important}
+.fly[data-gpdone="true"] .flightBottom,.fly[data-gpdone="true"] .flightTop,.fly[data-gpdone="true"] .reticle,.fly[data-gpdone="true"] #raceHud,.fly[data-gpdone="true"] #combatHud{visibility:hidden}
+@media(max-height:415px) and (orientation:landscape){
+ .careerHero40{padding:5px 11px}.careerHero40 h2{font-size:21px}.careerHero40 aside button{min-height:36px}
+ .careerFoot40{padding:4px 8px}.careerFoot40 button{min-height:40px}
+ .scoreTable40 td,.scoreTable40 th{height:20px}.gpEntry40{padding:7px 9px}
+ .shopCopy40 h3{font-size:17px}.shopCopy40 p{font-size:11px}.shopRead40 nav button,.shopFrames40 button{min-height:36px}
+}
+@media(max-height:320px) and (orientation:landscape){
+ #career40{padding-top:4px;padding-bottom:4px}
+ .careerHero40 h2{font-size:18px}.careerHero40 p{font-size:11px}
+ .scoreTable40 td,.scoreTable40 th{height:17px;padding:1px 3px}
+}
+@media(orientation:portrait){
+ .careerHero40{padding:8px}.careerHero40 aside{gap:6px}
+ .roundCards40,.shopFrames40{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gpInfo40,.shopGrid40{grid-template-columns:1fr}
+ .scoreTable40{font-size:10px}.scoreTable40 td,.scoreTable40 th{padding-inline:2px}
+ .careerFoot40{flex-wrap:wrap}.careerNote40{flex-basis:100%}.careerNote40:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){#career40 *{scroll-behavior:auto}}
+.shopFrames40 button{grid-template-columns:1fr auto;grid-template-areas:"maker model" "name model";padding-right:4px;min-height:48px}
+.shopFrames40 small{grid-area:maker}.shopFrames40 b{grid-area:name;}
+.shopFrames40 img{grid-area:model;width:clamp(37px,7vw,100px);height:auto;border-radius:4px;}
+.shopFrames40 button span{top:2px;left:3px;right:auto;transform:translateX(-4px);color:#bcefd0;font-size:10px;}
+#freePrize40:not([hidden]){margin:.22em 0;color:#ffe29b;font-weight:800;font-size:14px}
+.garage .home32Top .home40Credit{background:#294b55;color:#ffe5a0;padding:3px 6px;border-radius:4px;margin-inline:2px;}
+@media(max-width:740px) and (max-height:420px) and (orientation:landscape){
+ .garage .home32Ticket h1{font-size:clamp(26px,4.8vw,34px);line-height:.98;white-space:nowrap}
+ .garage .home32Ticket h1 br{display:none}
+ .garage .home32Ticket h1 br::after{content:' '}
+ .garage .home32Ticket .eyebrow{padding-bottom:3px;margin-bottom:5px}
+ .garage .home32Top .utility{gap:5px;}
+}

@@ -1,0 +1,81 @@
+/* Bayfront dispatch ticket: keep the gurney and its moving 3D rig visible. */
+.garage .home32Top{z-index:6;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+.home32Top button,.home32Ticket button,.home32Tools button,.gallery32Button,.home32Modes summary,.home32Tools summary{min-height:44px;min-width:44px;touch-action:manipulation;pointer-events:auto}
+.garage .home32Ticket{left:max(12px,env(safe-area-inset-left));width:min(39vw,333px);top:auto;bottom:max(17px,env(safe-area-inset-bottom));padding:9px 15px 9px;border-radius:4px 16px 4px 4px;box-shadow:0 12px 24px #294d6340;background:linear-gradient(160deg,#fffcef,#f1ead8);color:#183446;z-index:4}
+.garage .home32Ticket::before,.garage .home32Ticket::after{display:none}
+.garage .home32Ticket .eyebrow{display:flex;justify-content:space-between;gap:8px;margin:0 0 9px;padding-bottom:5px;border-bottom:2px solid #1e4557;color:#315665;font-weight:800;font-size:10px}
+.garage .home32Ticket h1{font-size:clamp(39px,7.5vw,72px);margin:0 0 9px;line-height:.79;color:#142f43;letter-spacing:-.08em}
+.home32Ticket .kitLauncher{margin:0 0 3px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:5px;min-height:46px;text-align:left;border:1px solid #9cbbbe;border-left:3px solid #e18b53;border-radius:3px;background:#e7efea;color:#173a50}
+.home32Ticket .kitLauncher b{min-width:0;padding-inline:5px;display:grid;color:#173a50;line-height:1.18}
+.home32Ticket .kitLauncher b span:first-child{font-size:clamp(13px,2.5vw,20px)}
+.home32Ticket .kitLauncher b span:last-child{font-size:clamp(11px,1.8vw,14px);color:#385c6c}
+.home32Ticket .kitLauncher i{background:#234b5d;color:#fff8e6;border-radius:3px;padding:6px 4px;white-space:nowrap}
+.home32Role{font-size:11px;font-weight:750;line-height:1.2;color:#305562;min-height:1.2em;margin:4px 0 6px;overflow-wrap:anywhere}
+.home32Ticket .spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 7px}
+.home32Ticket .spec span{display:grid;color:#385d6e;padding:2px 3px;line-height:1.12;white-space:nowrap}
+.home32Ticket .spec b{font-size:11px;color:#183446}
+.garage .home32Ticket .launches{display:block;max-width:none}
+.garage .home32Ticket #raceLaunch{width:100%;min-height:49px;margin:0;font-size:16px;text-align:left;padding:5px 9px;line-height:1.06;background:#b94426;color:#fffaf0}
+.garage .home32Ticket #raceLaunch span{display:block;font-size:10px;color:#fff7da;margin-top:3px}
+.home32Modes,.home32Tools{position:relative}
+.home32Modes summary,.home32Tools summary,.gallery32Button{display:flex;justify-content:center;align-items:center;list-style:none;cursor:pointer;font-weight:750;font-size:12px;color:#ffeccb;background:#173849ef;border:1px solid #9ec3c7;border-radius:5px;padding:0 8px}
+.home32Modes summary{color:#16394a;background:none;border-color:transparent;justify-content:space-between}
+.home32Modes summary::after,.home32Tools summary::after{content:' ⌄';padding-left:3px;font-size:15px}
+.home32Modes summary::-webkit-details-marker,.home32Tools summary::-webkit-details-marker{display:none}
+.home32Modes[open]>summary::after,.home32Tools[open]>summary::after{content:' ⌃'}
+.home32Modes>div{position:absolute;left:-5px;right:-5px;bottom:100%;z-index:5;padding:4px;background:#fcf3dc;border:1px solid #a0b8b7;border-radius:5px;display:grid;gap:4px;box-shadow:0 5px 16px #14384155}
+.home32Modes>div>button{margin:0;display:grid;text-align:left;line-height:1.12;padding:4px 8px;align-content:center;border-color:#9bbdbb;color:#12394e;background:#eaf0e6}
+.home32Modes>div>button[hidden]{display:none}
+.home32Modes>div>button span{font-size:10px;font-weight:650}
+.home32Plate{position:absolute;right:max(17px,env(safe-area-inset-right));top:max(73px,calc(env(safe-area-inset-top) + 56px));color:#173e53;background:#fbf4dce8;border-inline-end:3px solid #a84635;border-radius:4px;text-align:right;padding:4px 6px;line-height:1.12;pointer-events:none}
+.home32Plate small,.home32Plate b,.home32Plate span{display:block}
+.home32Plate small{font-size:8px;font-weight:730;color:#3b6274}
+.home32Plate b{font-weight:950;letter-spacing:.04em;font-size:clamp(15px,3vw,25px)}
+.home32Plate span{font-size:10px;font-weight:850}
+.garage .garageTools{bottom:max(8px,env(safe-area-inset-bottom));right:max(9px,env(safe-area-inset-right));left:42%;width:auto;z-index:5}
+.home32Tools summary{margin-left:auto;width:max-content}
+.home32Tools .garageBar{position:absolute;right:0;bottom:100%;max-width:100%;justify-content:flex-end;background:#163b4ef1;border:1px solid #abc8c5;border-radius:7px;padding:4px;box-shadow:0 5px 16px #14384165;display:flex;flex-wrap:wrap;gap:3px}
+.home32Tools .garageBar button{padding:0 5px;min-height:44px;min-width:44px;font-size:11px}
+.garage #gallery32{position:absolute;width:1px;height:1px;opacity:0;top:0;right:0}
+.gallery32Button{position:absolute;right:max(9px,env(safe-area-inset-right));bottom:max(59px,calc(env(safe-area-inset-bottom) + 51px));z-index:5}
+.gallery32Button span+span,.garage #gallery32:checked~.gallery32Button span:first-child{display:none}
+.garage #gallery32:checked~.gallery32Button span+span{display:inline}
+.garage #gallery32:checked~.home32Ticket,.garage #gallery32:checked~.home32Plate{visibility:hidden}
+.garage #gallery32:focus-visible~.gallery32Button{outline:3px solid #ffe7a5}
+#app:has(#sheet.loadoutSheet:not([hidden])) .garage :is(.gallery32Button,.home32Plate){visibility:hidden}
+@media(orientation:landscape) and (max-height:385px){
+ .garage .home32Ticket{padding:6px 10px 3px;bottom:max(7px,env(safe-area-inset-bottom))}
+ .garage .home32Ticket h1{font-size:clamp(30px, min(7.2vw,14vh),52px);margin-bottom:6px}
+ .garage .home32Ticket .eyebrow{margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:328px){
+ .garage .home32Ticket h1{font-size:32px}.garage .home32Ticket h1 br{display:none}.garage .home32Ticket h1 br::after{content:' '}
+ .home32Ticket .spec{display:none}
+}
+@media(orientation:portrait){
+ .garage .home32Ticket{width:min(72vw,340px);bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left))}
+ .garage .home32Ticket h1{font-size:min(12vw,54px)}
+ .garage .garageTools{left:12px}.home32Tools .garageBar{max-width:min(355px,100%)}
+ .home32Plate{top:66px}
+}
+.garage .home32Ticket{transform:none}
+.home32Plate{border-inline-end-color:var(--maker32,#a84635)}
+.kitPage32{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:4px;margin-bottom:3px}
+.kitPage32 span{font-size:11px;font-weight:850;color:#355b70}
+.sheet.loadoutSheet .kitPage32 button,.sheet.loadoutSheet .kitRoster32 button,.sheet.loadoutSheet .love32{min-width:44px;min-height:44px;padding:1px 4px;margin:0;border-radius:4px}
+.kitRoster32{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:4px}
+.sheet.loadoutSheet .kitRoster32 button{border-left:3px solid var(--roster32);display:flex;align-items:center;gap:2px;white-space:normal;justify-content:flex-start;text-align:left;background:#fef7e7;color:#153c50;line-height:1.12;min-width:0}
+.kitRoster32 button svg{width:22px;min-width:17px;height:23px;fill:#c7dbdc;stroke:#294c5b;stroke-width:1.2;stroke-linejoin:round}
+.kitRoster32 b,.kitRoster32 small{display:block}
+.kitRoster32 b{font-size:11px;overflow-wrap:anywhere}.kitRoster32 small{font-size:8px}
+.sheet.loadoutSheet .kitRoster32 button[aria-pressed=true]{background:#204f64;color:#fff5d8}.kitRoster32 button[aria-pressed=true] svg{fill:#31728a;stroke:#c1edf0}
+.kitStepper32{grid-template-columns:1fr!important}
+.sheet.loadoutSheet .kitStepper32>button{display:none}
+.kitStepper32 small{display:none}
+.kitStepper32 h3{font-size:15px}
+.kitDetail30 .love32{font-size:11px;color:#183d52;background:#e4eae0;vertical-align:top;margin-right:4px}
+.kitRosterInfo32{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 4px;border-top:2px solid #7298a5;line-height:1.1}
+.kitRosterInfo32 small,.kitRosterInfo32 b{display:block}
+.kitRosterInfo32 small{font-size:11px;color:#356171}
+.sheet.loadoutSheet .kitRosterInfo32 button,.sheet.loadoutSheet .kitRosterBack32{min-width:44px;min-height:44px;padding:3px 6px;margin:0;white-space:normal}
+.kitRoster32 button img{width:27px;height:35px;object-fit:contain;display:block;flex:0 0 27px;border-radius:3px}

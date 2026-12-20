@@ -1,0 +1,30 @@
+/* Large but compact flight controls: opposing thumbs keep the center clear. */
+.fly #rollButton41{position:relative;touch-action:none;isolation:isolate;display:grid;place-content:center;place-items:center;gap:1px;min-width:49px;min-height:46px;padding:3px 5px;background:#293c67;border:1px solid #b9c9fa;border-radius:8px;color:#fff;text-shadow:0 1px #111d39}
+.fly #rollButton41 svg{width:23px;height:16px}.fly #rollButton41 small,.fly #boostNote41{font-size:.63rem;line-height:1.05;white-space:nowrap}
+.fly #rollButton41::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(#c4bbff var(--roll41,360deg),#101a30 0);-webkit-mask:linear-gradient(white,white) content-box,linear-gradient(white,white);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.fly #rollButton41[data-roll41=active]{background:#6754b1}.fly #rollButton41[data-roll41=wait]{background:#232c49;color:#e8defc}
+.fly.racing.combat #actions #rollButton41{position:absolute;right:49px;top:-49px;height:44px;width:max(49px,54% - 49px);min-height:44px}
+.fly.racing.combat.mirror #actions #rollButton41{right:auto;left:49px}
+.fly:not(.combat) #actions #rollButton41{align-self:end}
+.fly.racing:not(.combat) #actions #rollButton41{position:absolute;bottom:calc(100% + 5px);right:50px}
+.fly.racing:not(.combat).mirror #actions #rollButton41{right:auto;left:50px}
+.fly .flightInput #boostButton[data-boost41=fill]{background:#3c5261;color:#eef8ff;border-color:#899ba5}
+.fly .flightInput #boostButton[data-boost41=grid]{border-color:#fff9c4;box-shadow:0 0 0 2px #fff6c38e}
+.fly .flightInput #boostButton[data-ack41="1"],.fly .flightInput #boostButton[data-boost41=queued]{outline:2px solid #fff6bf;outline-offset:1px}
+.fly .flightInput #brakeButton[data-drift41=drift]{background:#4c70ad;color:#fff;border-color:#dde9ff}
+.fly .meter:has(.ignition41){position:relative;overflow:visible}
+.ignition41{position:absolute;top:-2px;bottom:-2px;width:2px;border-radius:1px;background:#fff;box-shadow:0 0 0 1px #10314c;pointer-events:none}
+.fly .flightInput #fire{--dial-color:#70e0fa}
+.fly .flightInput #fire::after{opacity:1}
+.fly.racing.combat #actions #fire::after{--ring:#83e7ff;--angle:var(--race-heat,360deg);padding:5px;background:conic-gradient(var(--ring) var(--angle),#1c2637 var(--angle));opacity:1}
+.fly.racing.combat #actions #fire[data-thermal=hot]::after{--ring:#ffe572}
+.fly.racing.combat #actions #fire[data-thermal=critical]::after{--ring:#ff8b72}
+.fly.racing.combat #actions #fire[data-thermal=cooling]::after{--ring:#586f8c}
+.fly.racing.combat #actions #fire small{background:#23283bbd;border-radius:3px;padding:2px 4px;color:#fffbeb;white-space:nowrap}
+.fly #racePower{position:relative;overflow:visible}
+.fly #actions #rollButton41 svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.fly.racing.combat #actions #rollButton41{top:-52px;width:61px}
+.fly.racing.mirror #actions #rear31Btn{left:0;right:auto}
+.fly.racing.combat #actions #fire .raceHeatRail24{display:none}
+.fly.racing.combat .flightInput #fire #heatNote{display:block}
+.fly.racing .flightInput #brakeButton:is([data-drift41=drift],[data-drift41=recover]) small{display:block}

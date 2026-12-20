@@ -1,12 +1,12 @@
 // Software fallback for browsers without WebGL 2. It projects the same live scene geometry.
 import * as T from './vendor/three.module.js';
 const bufCache=new WeakMap(), texCache=new WeakMap();
-const threshold=.11;
+const threshold=.11, NORMAL_REPEAT=[1,1], NORMAL_OFFSET=[0,0], DARK=[0,0,0];
 const ncol=(c)=>[c?.r??.8,c?.g??.8,c?.b??.8].map(x=>x<.00314?Math.round(x*3294):Math.round((1.055*Math.pow(x,1/2.4)-.055)*255));
 const color=(c)=>c?.isColor?ncol(c):[173,209,223];
 const vertex=(x,y,z,w,u,v)=>[x,y,z,w,u,v];
 export class Canvas3D{
- constructor(){this.domElement=document.createElement('canvas');this.ctx=this.domElement.getContext('2d',{alpha:false});if(!this.ctx)throw Error('Canvas unavailable');this.info={render:{calls:0,triangles:0}};this.isSoft=true;this.px=1;this.vp=new T.Matrix4();this.tmp=new T.Matrix4();this.frustum=new T.Frustum();this.originSphere=new T.Sphere();this.matCache=new WeakMap();}
+ constructor(){this.domElement=document.createElement('canvas');this.ctx=this.domElement.getContext('2d',{alpha:false});if(!this.ctx)throw Error('Canvas unavailable');this.info={render:{calls:0,triangles:0}};this.isSoft=true;this.px=1;this.vp=new T.Matrix4();this.tmp=new T.Matrix4();this.frustum=new T.Frustum();this.originSphere=new T.Sphere();this.matCache=new WeakMap();this.instanceCache=new WeakMap();}
  setClearColor(c){this.clear=new T.Color(c)}
  setPixelRatio(p){this.px=p}
  setSize(w,h){const cs=Math.min(this.px,.81,Math.sqrt(375000/(w*h)));this.domElement.width=Math.round(w*cs);this.domElement.height=Math.round(h*cs);this.w=this.domElement.width;this.h=this.domElement.height;this.image=this.ctx.createImageData(this.w,this.h);this.pix=new Uint32Array(this.image.data.buffer);this.z=new Float32Array(this.w*this.h)}
@@ -23,7 +23,7 @@ export class Canvas3D{
   }
   return texCache.get(img)
  }
- fill(x0,y0,z0,u0,v0,x1,y1,z1,u1,v1,x2,y2,z2,u2,v2,rr,gg,bb,op,tex,rpt,off){
+ fill(x0,y0,z0,u0,v0,x1,y1,z1,u1,v1,x2,y2,z2,u2,v2,rr,gg,bb,op,tex,rpt,off,tone=null){
   const W=this.w,H=this.h,pix=this.pix,zbuf=this.z;
   const xA=x1-x0,yA=y1-y0,xB=x2-x0,yB=y2-y0,det=xA*yB-xB*yA;
   if(Math.abs(det)<.30)return;
@@ -38,6 +38,11 @@ export class Canvas3D{
     if(a<-.00003||b<-.00003||a+b>1.00003)continue;
     const z=z0+a*zz1+b*zz2;
     if(z<=zbuf[k]-.00002)continue;
+    if(tone&&opaque){
+     const f=a*tone[0]+b*tone[1];
+     const R=Math.min(255,Math.max(0,(rr+tone[2]*f)|0)),G=Math.min(255,Math.max(0,(gg+tone[3]*f)|0)),B=Math.min(255,Math.max(0,(bb+tone[4]*f)|0));
+     pix[k]=0xff000000|B<<16|G<<8|R;zbuf[k]=z;continue;
+    }
     if(!tex&&opaque){pix[k]=full;zbuf[k]=z;continue}
     let R=rr8,G=gg8,B=bb8,alpha=op;
     if(tex){
@@ -51,13 +56,41 @@ export class Canvas3D{
    }
   }
  }
+ // Harbor batches are immutable after construction. Reuse their world-space
+ // records instead of rebuilding ~500 matrices and tints on every CPU frame.
+ staticInstances(a){
+  let m=this.instanceCache.get(a);
+  const w=a.matrixWorld.elements;
+  if(m&&m.geometry===a.geometry&&m.material===a.material&&m.rows.length===a.count&&m.world.every((x,i)=>x===w[i])&&m.mver===a.instanceMatrix.version&&m.cver===a.instanceColor?.version)return m.rows;
+  const pm=new T.Matrix4(),tmp=new T.Color(),tint=new T.Color(),rows=[];
+  for(let i=0;i<a.count;i++){
+   a.getMatrixAt(i,pm);
+   if(a.instanceColor){a.getColorAt(i,tmp);tint.copy(tmp).multiply(a.material.color);}
+   rows.push({geometry:a.geometry,material:a.material,matrixWorld:new T.Matrix4().multiplyMatrices(a.matrixWorld,pm),fixedRgb:color(a.instanceColor?tint:a.material.color)});
+  }
+  this.instanceCache.set(a,{rows,geometry:a.geometry,material:a.material,world:w.slice(),mver:a.instanceMatrix.version,cver:a.instanceColor?.version});
+  return rows;
+ }
  render(scene, cam){
   if(!this.image)return;
   const W=this.w,H=this.h,halfW=W/2,halfH=H/2,pix=this.pix,zbuf=this.z;
-  const bg=color(scene.background??this.clear);let col=0xff000000|bg[2]<<16|bg[1]<<8|bg[0];pix.fill(col);zbuf.fill(-Infinity);
-  scene.updateMatrixWorld();cam.updateMatrixWorld();this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.frustum.setFromProjectionMatrix(this.vp);
+  const bg=color(scene.background??this.clear);const col=0xff000000|bg[2]<<16|bg[1]<<8|bg[0];
+  scene.updateMatrixWorld();cam.updateMatrixWorld();
+  const sky=scene.userData.softSky;
+  if(sky instanceof Uint32Array&&sky.length>=2){
+   // World elevation over each scanline, rather than an expensive sky
+   // mesh. The gradient stays quiet as the pilot looks around.
+   const M=cam.matrixWorld.elements, span=Math.tan(cam.fov*Math.PI/360);
+   for(let y=0;y<H;y++){
+    const k=(1-(y+.5)*2/H)*span,e=(k*M[5]-M[9])/Math.sqrt(1+k*k);
+    const i=Math.round(Math.max(0,Math.min(1,.18+.86*e))*(sky.length-1));
+    pix.fill(sky[i],y*W,(y+1)*W);
+   }
+  }else pix.fill(col);
+  zbuf.fill(-Infinity);
+  this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.frustum.setFromProjectionMatrix(this.vp);
   let opq=[],alpha=[],lines=[];
-  scene.traverseVisible(a=>{if(!a.geometry||!a.material||a.material.isShaderMaterial)return;const dst=a.isLine?lines:!a.isMesh?null:a.material.transparent?alpha:opq;if(!dst)return;if(!a.isInstancedMesh){dst.push(a);return}const pm=new T.Matrix4(),tmp=new T.Color();for(let at=0;at<a.count;at++){a.getMatrixAt(at,pm);const world=new T.Matrix4().multiplyMatrices(a.matrixWorld,pm);let tint=null;if(a.instanceColor){a.getColorAt(at,tmp);tint=tmp.clone();}dst.push({geometry:a.geometry,material:a.material,matrixWorld:world,tint});}});
+  scene.traverseVisible(a=>{if(!a.geometry||!a.material||a.material.isShaderMaterial)return;const dst=a.isLine?lines:!a.isMesh?null:a.material.transparent?alpha:opq;if(!dst)return;if(!a.isInstancedMesh){dst.push(a);return}if(a.userData.staticInstances){for(const row of this.staticInstances(a))dst.push(row);return}const pm=new T.Matrix4(),tmp=new T.Color();for(let at=0;at<a.count;at++){a.getMatrixAt(at,pm);const world=new T.Matrix4().multiplyMatrices(a.matrixWorld,pm);let tint=null;if(a.instanceColor){a.getColorAt(at,tmp);tint=tmp.clone();}dst.push({geometry:a.geometry,material:a.material,matrixWorld:world,tint});}});
   let calls=0,tris=0;
   for(const obj of [...opq,...alpha]){
    const g=obj.geometry, m=Array.isArray(obj.material)?obj.material[0]:obj.material;
@@ -70,29 +103,46 @@ export class Canvas3D{
    }
    this.tmp.multiplyMatrices(this.vp,obj.matrixWorld);
    const t=this.tmp.elements,world=obj.matrixWorld.elements,k=this.cache(g),{x,y,w,p,n,uv,i,len}=k;
-   for(let j=0,q=0;j<len;j++,q+=3){
+   const start=Math.max(0,g.drawRange?.start??0),limit=Math.min(i?.length??len,start+(g.drawRange?.count??Infinity));
+   if(limit-start<3)continue;
+   const firstVertex=i?0:start,vertexLimit=i?len:limit;
+   for(let j=firstVertex,q=j*3;j<vertexLimit;j++,q+=3){
     const xx=p[q],yy=p[q+1],zz=p[q+2];
     x[j]=t[0]*xx+t[4]*yy+t[8]*zz+t[12];
     y[j]=t[1]*xx+t[5]*yy+t[9]*zz+t[13];
     w[j]=t[3]*xx+t[7]*yy+t[11]*zz+t[15];
    }
-   const rgb=color(obj.tint?obj.tint.clone().multiply(m.color??new T.Color(0xffffff)):m.color), opacity=m.opacity??1, tex=this.tex(m), rpt=m.map?.repeat?.toArray?.()??[1,1], off=m.map?.offset?.toArray?.()??[0,0];
-   const emitting=m.emissiveIntensity>0&&m.emissive?.getHex()!==0?color(m.emissive).map(c=>c*Math.min(1,m.emissiveIntensity)*.49):[0,0,0];
-   const cnt=i?.length??len;calls++;
-   for(let j=0;j+2<cnt;j+=3){
+   const rgb=obj.fixedRgb??color(obj.tint?obj.tint.clone().multiply(m.color??new T.Color(0xffffff)):m.color), opacity=m.opacity??1, tex=this.tex(m), rpt=m.map?.repeat?.toArray?.()??NORMAL_REPEAT, off=m.map?.offset?.toArray?.()??NORMAL_OFFSET;
+   const emitting=m.emissiveIntensity>0&&m.emissive?.getHex()!==0?color(m.emissive).map(c=>c*Math.min(1,m.emissiveIntensity)*.49):DARK;
+   const fill=m.userData?.pilotFaceFill??0,light=fill>0&&n? i=>{
+    const x=n[i*3],y=n[i*3+1],z=n[i*3+2];
+    const ny=world[1]*x+world[5]*y+world[9]*z;
+    const d=-.26*(world[0]*x+world[4]*y+world[8]*z)+.48*ny-.38*(world[2]*x+world[6]*y+world[10]*z);
+    return Math.min(1.04,.91+Math.max(-.40,d)*.23*(1-fill*.38));
+   }:null;
+   calls++;
+   for(let j=start;j+2<limit;j+=3){
     const a=i?i[j]:j,b=i?i[j+1]:j+1,c=i?i[j+2]:j+2;
     const wa=w[a],wb=w[b],wc=w[c];
     if(wa<threshold&&wb<threshold&&wc<threshold)continue;
     if(wa>threshold&&wb>threshold&&wc>threshold&&(x[a]<-wa&&x[b]<-wb&&x[c]<-wc||x[a]>wa&&x[b]>wb&&x[c]>wc||y[a]<-wa&&y[b]<-wb&&y[c]<-wc||y[a]>wa&&y[b]>wb&&y[c]>wc))continue;
+    const uncut=wa>=threshold&&wb>=threshold&&wc>=threshold;
+    let ax,ay,bx,by,cx,cy,area=0;
+    if(uncut){
+     ax=(1+x[a]/wa)*halfW;ay=(1-y[a]/wa)*halfH;bx=(1+x[b]/wb)*halfW;by=(1-y[b]/wb)*halfH;cx=(1+x[c]/wc)*halfW;cy=(1-y[c]/wc)*halfH;
+     const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);area=Math.abs(det);
+     // Subpixel triangles cannot contribute in this rasterizer. Back-face cull
+     // before lighting/fog so extra detail does not shade vertices it never draws.
+     if(Math.abs(det)<.30||m.side!==T.DoubleSide&&(m.side===T.FrontSide?det>0:det<0))continue;
+    }
     const nx=n?.[a*3]??0,ny=n?.[a*3+1]??1,nz=n?.[a*3+2]??0;
     const l=(world[0]*nx+world[4]*ny+world[8]*nz)*-.34+(world[1]*nx+world[5]*ny+world[9]*nz)*.60+(world[2]*nx+world[6]*ny+world[10]*nz)*-.36;
-    const f=m.isMeshBasicMaterial?1:Math.min(1.11,.81+.32*Math.max(-.6,l)+.045*ny);
+    const f=light?light(a):m.isMeshBasicMaterial?1:Math.min(1.11,.81+.32*Math.max(-.6,l)+.045*ny);
     const far=(wa+wb+wc)*.333, fog=m.fog===false?0:scene.fog?.isFog?Math.min(.89,Math.max(0,(far-scene.fog.near)/(scene.fog.far-scene.fog.near))):0;
     const r=rgb[0]*f*(1-fog)+bg[0]*fog+emitting[0],gg=rgb[1]*f*(1-fog)+bg[1]*fog+emitting[1],bb=rgb[2]*f*(1-fog)+bg[2]*fog+emitting[2];
-    if(wa>=threshold&&wb>=threshold&&wc>=threshold){
-     const ax=(1+x[a]/wa)*halfW,ay=(1-y[a]/wa)*halfH,bx=(1+x[b]/wb)*halfW,by=(1-y[b]/wb)*halfH,cx=(1+x[c]/wc)*halfW,cy=(1-y[c]/wc)*halfH;
-     if(m.side!==T.DoubleSide){const sign=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(m.side===T.FrontSide?sign>0:sign<0)continue}
-     this.fill(ax,ay,1/wa,uv?.[a*2]??0,uv?.[a*2+1]??0,bx,by,1/wb,uv?.[b*2]??0,uv?.[b*2+1]??0,cx,cy,1/wc,uv?.[c*2]??0,uv?.[c*2+1]??0,r,gg,bb,opacity,tex,rpt,off);tris++;
+    if(uncut){
+     const tone=light&&area>7?[light(b)-f,light(c)-f,rgb[0]*(1-fog),rgb[1]*(1-fog),rgb[2]*(1-fog)]:null;
+     this.fill(ax,ay,1/wa,uv?.[a*2]??0,uv?.[a*2+1]??0,bx,by,1/wb,uv?.[b*2]??0,uv?.[b*2+1]??0,cx,cy,1/wc,uv?.[c*2]??0,uv?.[c*2+1]??0,r,gg,bb,opacity,tex,rpt,off,tone);tris++;
     }else{
      const poly=[a,b,c].map(k=>vertex(x[k],y[k],0,w[k],uv?.[k*2]??0,uv?.[k*2+1]??0)),cut=[];
      for(let q=0;q<3;q++){const l=poly[q],j=poly[(q+1)%3];if(l[3]>=threshold)cut.push(l);if((l[3]>=threshold)!==(j[3]>=threshold)){const c=(threshold-l[3])/(j[3]-l[3]);cut.push(l.map((v,i)=>v+(j[i]-v)*c));}}
@@ -106,7 +156,7 @@ export class Canvas3D{
    }
   }
   this.ctx.putImageData(this.image,0,0);
-  const v=new T.Vector3();for(const o of lines){let p=o.geometry.attributes.position; if(!p)continue;const c=this.ctx;c.save();c.strokeStyle='rgb('+color(o.material.color).join(',')+')';c.globalAlpha=o.material.opacity??1;c.beginPath();for(let n=0;n+1<p.count;n+=2){v.fromBufferAttribute(p,n).applyMatrix4(o.matrixWorld).project(cam);if(v.z<-1||v.z>1)continue;const x=(1+v.x)*halfW,y=(1-v.y)*halfH;v.fromBufferAttribute(p,n+1).applyMatrix4(o.matrixWorld).project(cam);if(v.z<-1||v.z>1)continue;c.moveTo(x,y);c.lineTo((1+v.x)*halfW,(1-v.y)*halfH)}c.stroke();c.restore()}
+  const v=new T.Vector3();for(const o of lines){let p=o.geometry.attributes.position; if(!p)continue;const c=this.ctx;c.save();c.strokeStyle='rgb('+color(o.material.color).join(',')+')';c.globalAlpha=o.material.opacity??1;c.beginPath();const start=Math.max(0,o.geometry.drawRange?.start??0),end=Math.min(p.count,start+(o.geometry.drawRange?.count??Infinity));for(let n=start;n+1<end;n+=2){v.fromBufferAttribute(p,n).applyMatrix4(o.matrixWorld).project(cam);if(v.z<-1||v.z>1)continue;const x=(1+v.x)*halfW,y=(1-v.y)*halfH;v.fromBufferAttribute(p,n+1).applyMatrix4(o.matrixWorld).project(cam);if(v.z<-1||v.z>1)continue;c.moveTo(x,y);c.lineTo((1+v.x)*halfW,(1-v.y)*halfH)}c.stroke();c.restore()}
   this.info.render={calls,triangles:tris};
  }
 }
