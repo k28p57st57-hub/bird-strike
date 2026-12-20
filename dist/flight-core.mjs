@@ -156,7 +156,7 @@ export function advance(s, dt, input={}, demo=false, race=false) {
   const drifting=s.drift41?.mode==='drift', carry=drifting||s.drift41?.mode==='recover';
   const gear=(loadout?.steer??1)*(input.steerFactor32??1)*(thrustSteer42?1.14:1);
   const contact=.13*s.hit*(input.torque40?.76:1)*.32;
-  s.lane445=lanePose445(s.lane445,dt,{courseYaw:input.courseYaw445,x:x*(s.slideDuration43>0?.76:1)*(input.stagger41?.30:1),gear,response:loadout?.response,drift:carry,impact:contact});
+  s.lane445=lanePose445(s.lane445,dt,{courseYaw:input.courseYaw445,x:x*(s.slideDuration43>0?.76:1)*(input.stagger41?.30:1),gear,response:loadout?.response,drift:carry,impact:contact,kph:s.kph});
   s.yaw=s.lane445.yaw;
   if(s.drift41){
    s.drift41.velocityYaw=s.lane445.travel;
@@ -168,7 +168,7 @@ export function advance(s, dt, input={}, demo=false, race=false) {
   const pitchEvent=stepPitchGesture41(s,input.rawX41??x,input.rawY41??y,dt,nominal);
   if(pitchEvent){s.pitchEvent41=pitchEvent;s.notice=pitchEvent==='up'?'急上昇':'急降下';s.noticeClock=.65;}
  }
- s.bank=sm(s.bank,x*(laneEnabled?.46:.59)*(identity?.bank??1)+.13*s.hit,6.4*(identity?.bankResponse??1),dt);
+ s.bank=sm(s.bank,(laneEnabled?s.lane445.input*.40:x*.59)*(identity?.bank??1)+.13*s.hit,6.4*(identity?.bankResponse??1),dt);
  if((loadout?.diveAccel??true)&&!s.braking&&s.velocityPitch < -rad(30)){
   s.diveClock+=dt;s.recover=0;
   if(s.diveClock>=.5&&!s.dive){s.dive=true;s.notice='ダイブアクセル：主翼後退';s.noticeClock=1.8;}
