@@ -214,7 +214,7 @@ function aimGrade(r,p,q,origin,tune,audit=null){
  const cross=Math.sqrt(Math.max(0,dot(rel,rel)-axial**2));
  const softened=r.config.race33&&r.config.aim33!==false;
  const quality=clamp(1-angle*(modern?.82:softened?.87:.98)-cross*(modern?.014:softened?.016:.019)-Math.max(0,d-12)*(softened?.005:.006),.11,1);
- return {id:q.id,quality,score:quality-d*.004,pred,raw:a0<Math.acos(.76)&&angle<.75};
+ return {id:q.id,quality,distance:d,motionRead:read,score:quality-d*.004,pred,raw:a0<Math.acos(.76)&&angle<.75};
 }
 // Keeps the original sight cone, distance gate and occlusion test. Assistance near
 // its edge stays much weaker than after a clean turn into the rival's line.
@@ -239,6 +239,9 @@ export function mainSightRay432(r,p){
  if(!r.config?.aim432||!p?.combat)return null;
  return {origin:emitOrigin(p),direction:p.combat.aimDirection??fwd(p)};
 }
+// Local arcade balance: faster confirmation only while maintaining a good close-range aim.
+const closeKinds436=new Set(['gattling','twinbee','blaster','bulkhead','breaker']);
+const localAim436=(r,p)=>r.config.aim432&&r.config.aim436!==false&&p.id===0&&!r.cpuPlayer&&aim35(r);
 function updateAim25(r,p){
  const s=p.combat, origin=emitOrigin(p), tune=weapon(p), modern=liveCombat34(r);
  const audit=(r.config.combatDiagnostics||feel36(r))&&!p.id?{}:null, previous=s.target;
@@ -263,7 +266,9 @@ function updateAim25(r,p){
   s.snap40=p.loadout?.craftId==='shrike';
   s.cradle441=p.loadout?.supportKind==='aimcradle';
   const lostByEvade=s.cradle441&&target&&(target.flight.slideDuration43>0||target.flight.rollDuration>0);
-  const picked=memory35(r,s,keep,best,forget||lostByEvade);
+  const closeRate=localAim436(r,p)&&closeKinds436.has(s.mainKind)
+   ?grade=>grade.quality>=.35?1+.25*clamp((.94-grade.distance/tune.range)/.34,0,1):1:null;
+  const picked=memory35(r,s,keep,best,forget||lostByEvade,closeRate);
   s.target=picked?.id??null;s.aimQuality=picked?.quality??0;
   if(audit){s.aimAudit34=audit;if(previous!=null&&s.target!=null&&s.target!==previous)s.switches34=(s.switches34??0)+1;}
   s.aimDirection=picked?assistFor432(r,p,{...picked,progress:s.lock35.progress},tune):fwd(p);
@@ -465,7 +470,14 @@ function fire(r,p,kind,target,volley,delay=0,extra=null){
  if(v25&&kind==='main'&&!grade)target=null;
  const aimed=kind==='main'?(v25?(grade?assistFor432(r,p,(r.config.race33||r.config.race34)?grade:{...grade,quality:p.combat.aimQuality,progress:undefined},tun,dir):dir):aim(p,foe,origin)):rear?rearDir35(p):unit(delta);
  const converged=extra?.converge?unit({x:aimed.x-Math.cos(p.yaw)*extra.side32/extra.converge,y:aimed.y,z:aimed.z-Math.sin(p.yaw)*extra.side32/extra.converge}):aimed;
- const bolted=extra?.bolt?intercept(origin,foe,extra.bulletSpeed).direction:converged;
+ // The paired arcade volley still crosses at its usual distance at
+ // close/medium range. Near maximum range, a fully locked volley uses its
+ // individual muzzle positions at launch so both shots do not cross too early.
+ const fullScissor436=kind==='main'&&p.combat.mainKind==='scissor'&&extra?.converge&&grade&&localAim436(r,p)
+   &&p.combat.lock35?.id===grade.id&&p.combat.lock35.phase==='locked';
+ const endBlend436=fullScissor436?clamp((grade.distance-37)/3,0,1):0;
+ const paired=endBlend436?unit(mix(converged,intercept(origin,foe,extra.bulletSpeed,grade.motionRead).direction,endBlend436)):converged;
+ const bolted=extra?.bolt?intercept(origin,foe,extra.bulletSpeed).direction:paired;
  const def42=extra?.interceptShot42;
  const heading32=def42?turn(dir,unit(v(def42,origin)),.36):extra?.spread?unit({x:aimed.x+Math.cos(p.yaw)*extra.spread,y:aimed.y+(extra.lift??0),z:aimed.z+Math.sin(p.yaw)*extra.spread}):bolted;
  const bulletSpeed=extra?.bulletSpeed??76;

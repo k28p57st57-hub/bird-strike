@@ -4,7 +4,7 @@ export const aim35=r=>r.config.combat35&&r.config.aim35!==false&&!r.config.pract
 export const evade35=r=>r.config.combat35&&r.config.evade35!==false&&!r.config.practice26;
 export const rear35=r=>r.config.combat35&&r.config.rear35!==false&&!r.config.practice26?(r.config.rear35===.7?.7:.5):0;
 export const rearGuided35=kind=>['missile','jackal','wasp'].includes(kind);
-export function memory35(r,s,keep,best,forget){
+export function memory35(r,s,keep,best,forget,closeRate=null){
  const t=r.elapsed, d=1/60;
  let m=s.lock35;
  if(forget||m&&t-m.last>.8+(s.static40?.25:0)+(s.cradle441?.20:0)+1e-6)m=null;
@@ -17,7 +17,7 @@ export function memory35(r,s,keep,best,forget){
  }else s.challenger=null;
  if(picked){
   if(m?.id!==picked.id)m={id:picked.id,age:0,last:t};
-  m.age=clamp(m.age+d*(s.snap40?1/.85:1)*(s.cradle441?.83:1)*(picked.quality>=.35?1:picked.quality>=.25?.55:.22),0,.8);
+  m.age=clamp(m.age+d*(closeRate?.(picked)??1)*(s.snap40?1/.85:1)*(s.cradle441?.83:1)*(picked.quality>=.35?1:picked.quality>=.25?.55:.22),0,.8);
   m.last=t;m.progress=m.age/.8;
   m.phase=m.age>=.8-1e-6?'locked':m.age>=.35-1e-6?'locking':'search';
  }else if(m){
