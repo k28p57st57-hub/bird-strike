@@ -1,3 +1,4 @@
+import {normalBoostCost437} from './chase-437.mjs';
 import {lanePose445} from './lane-steering-445.mjs';
 import {beginAir43,stepAir43,moveAir43,clearAir43} from './air-maneuvers-43.mjs';
 import {resolveBoost41,boostReady41,interruptDrift41,stepDrift41,stepPitchGesture41,resetManeuvers41} from './flight-maneuvers-41.mjs';
@@ -183,7 +184,7 @@ export function advance(s, dt, input={}, demo=false, race=false) {
  const cost42=((input.boostCost32??1)*(input.draftEnergy34??1))*(thrustSteer42?1.15:1)*dt;
  const draw42=s.boosting?Math.min(s.reserveSpend42??0,cost42):0;
  s.reserveSpend42=s.boosting?Math.max(0,(s.reserveSpend42??0)-draw42):0;
- s.boost=clamp(s.boost+(s.boosting?-(cost42-draw42)/cap:dt/12),0,1);
+ s.boost=clamp(s.boost+(s.boosting?-normalBoostCost437(cost42-draw42,input.chaseDiscount437)/cap:dt/12),0,1);
  if(s.boost<=0){s.boostRequest=false;s.boosting=false;}
  const wantsFire=!!input.fire || (demo&&(s.clock%5.8)<1.7);
  if(race){if(!input.customCombatHeat)stepArcadeHeat(s,dt,wantsFire,input.arcadeHeatLegacy,loadout?.mainKind,loadout?.supportKind==='heatsink'?.88:1);}

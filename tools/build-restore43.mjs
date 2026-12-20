@@ -1,7 +1,7 @@
 import {cpSync, mkdirSync, readdirSync, rmSync} from 'node:fs';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-const dist=fileURLToPath(new URL('../dist/',import.meta.url)), asset=resolve(dist,'_restore43aim');
+const dist=fileURLToPath(new URL('../dist/',import.meta.url)), asset=resolve(dist,'_restore43chase');
 rmSync(asset,{recursive:true,force:true});
 mkdirSync(asset);
 for(const e of readdirSync(dist,{withFileTypes:true})){

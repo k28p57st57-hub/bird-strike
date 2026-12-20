@@ -1,3 +1,4 @@
+import {applyChase437} from './chase-437.mjs';
 import {airSpec43,clearAir43,stopAir43} from './air-maneuvers-43.mjs';
 import {installManeuvers41,resetManeuvers41,interruptDrift41,resolveBoost41,boostReady41,actualYaw41} from './flight-maneuvers-41.mjs';
 import {terminal40,markTournamentStalls40} from './race-tournament-40.mjs';
@@ -651,6 +652,7 @@ function updateProgress(r,p,dt){
 function raceTick(r,input){
  const from=r.elapsed,to=from+DT,finished=[],moves=[];
  const tickEventStart=r.events.length, atk=boostProfile(r);
+ if(r.config.chase437)applyChase437(r,DT);
  const priorRanks=r.config.race26||r.config.race32||atk?r.pilots.map(p=>({rank:p.rank,progress:p.progress,lap:p.lap,started:p.started,finish:p.finishTime,restore:p.recovery.count,eject:!!p.combat?.ejectUntil})):null;
  if(r.config.race34)recordWake34(r);
  if(r.config.race26)for(const p of r.pilots){
@@ -694,7 +696,7 @@ function raceTick(r,input){
   const move=r.items?{p,a:before,b:null,lap:p.lap,qualifies:p.started&&from>=(p.itemProtectUntil??0)-1e-8,recoveries:p.recovery.count,s:p.projection.s}:null;
   if(c.brake&&r.items)cancelRing(p);
   const ring=r.items&&hasRing(p,from);
-  advanceRaceFlight(p.flight,DT,{...c,stage42:!!r.config.stage42,weatherBlocked42:(p.weatherRecovery42?.time??-Infinity)+(p.weatherRecovery42?.duration??0)>from,arcadeCombat:!!r.combat,arcadeHeatLegacy:!!r.config.combatLegacy,loadout:p.loadout,draftFactor:p.draftBlock40>from?1:p.slipstream?.factor??1,draftResponse34:r.config.race34&&!c.brake&&!(p.draftBlock40>from)?p.slipstream?.response34:1,draftEnergy34:r.config.race34&&!c.brake&&!(p.draftBlock40>from)?p.slipstream?.energy34:1,heavyTune:!!r.config.race26,attackFactor:atk?attackBoostFactor(p,from,c.brake,priorRanks[p.id]):1,ringMultiplier:ring?RING_MULTIPLIER:1,ringCap:ring?ITEM_SPEED_CAP:Infinity,gyro32:r.config.race32&&p.loadout.supportKind==='gyro'});
+  advanceRaceFlight(p.flight,DT,{...c,chaseDiscount437:r.config.chase437?p.chase437:0,stage42:!!r.config.stage42,weatherBlocked42:(p.weatherRecovery42?.time??-Infinity)+(p.weatherRecovery42?.duration??0)>from,arcadeCombat:!!r.combat,arcadeHeatLegacy:!!r.config.combatLegacy,loadout:p.loadout,draftFactor:p.draftBlock40>from?1:p.slipstream?.factor??1,draftResponse34:r.config.race34&&!c.brake&&!(p.draftBlock40>from)?p.slipstream?.response34:1,draftEnergy34:r.config.race34&&!c.brake&&!(p.draftBlock40>from)?p.slipstream?.energy34:1,heavyTune:!!r.config.race26,attackFactor:atk?attackBoostFactor(p,from,c.brake,priorRanks[p.id]):1,ringMultiplier:ring?RING_MULTIPLIER:1,ringCap:ring?ITEM_SPEED_CAP:Infinity,gyro32:r.config.race32&&p.loadout.supportKind==='gyro'});
   if(p.flight.flight41){
    if(p.flight.pitchEvent41){raceCommandAbility32(r,p,p.flight.pitchEvent41);p.flight.pitchEvent41=null;}
    if(p.flight.justDrift41){emit(r,'just-drift41',p,{...p.flight.justDrift41,time:to});p.flight.justDrift41=null;}
