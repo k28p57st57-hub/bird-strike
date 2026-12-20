@@ -464,3 +464,18 @@ h1{font:950 italic clamp(2.25rem,7.05vw,7.3rem)/.78 system-ui,sans-serif;letter-
 #subButton[data-ack33=fired] .subAck33{color:#f6ffd2!important}
 .fly.racing.combat #actions #fire.held[data-thermal=cooling]{background:#304b66;color:#f6f9fa}
 .flightInput button,.flightInput button *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* Route beacons: one strong forward mark, quieter intermediate marks, and gate brackets. */
+.route435{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
+.route435[hidden],.routePin435[hidden]{display:none}
+.routePin435{--ink435:#c3fff0;position:absolute;top:0;left:0;width:32px;height:24px;pointer-events:none;opacity:.96}
+.routePin435 svg{display:block;width:100%;height:100%;fill:none;stroke:var(--ink435);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0b2637) drop-shadow(0 0 2px #132b3e);transform:rotate(var(--bearing435,0deg))}
+.routePin435-1,.routePin435-2{width:23px;height:17px;opacity:.70}
+.routePin435-2{width:19px;height:14px;opacity:.52}
+.routePin435-3{--ink435:#ffe3a4;width:44px;height:32px}
+.routePin435[data-warn=true]{--ink435:#ffbd98}
+.routePin435[data-edge=true]{background:#133444cf;border-radius:10px}
+.routePin435 b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;color:var(--ink435);background:#133444e8;border-radius:4px;padding:2px 5px;font:700 11px/1.2 system-ui,sans-serif}
+.routePin435 b:empty,.routePin435-0[data-aim=true] b{display:none}
+.routePin435[data-aim=true] svg{opacity:.62}
+@media(max-height:420px){.routePin435{width:27px;height:20px}.routePin435-1{width:19px;height:14px}.routePin435-2{width:16px;height:12px}.routePin435-3{width:38px;height:28px}}

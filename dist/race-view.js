@@ -1,3 +1,4 @@
+import {routeGuide435} from './course-guide-435.mjs';
 import {mainSightRay432} from './race-combat.mjs';
 import {courseCamera442,cameraCourseState442} from './course-camera-442.mjs';
 import {airEffects43} from './air-effects-43.js';
@@ -470,7 +471,12 @@ export function makeRaceView({scene,camera,rig,ghostFactory,streaks=true,cameraO
     cue={x:hand<0?.15:.85,y:.43,warn:true,edge:true,recoverAngle:hand*90};
    }
   }
-  stats={rearHeld,nearest:rearHeld?null:tags[0]??null,tags:rearHeld?[]:tags.slice(0,3),nearby,passPan,cue,combatTarget:rearHeld?null:combatTarget,combatSubTarget:rearHeld&&!(state.config?.combat35&&pc.subFacing35==='rear')?null:combatSubTarget,combatBoresight:rearHeld?null:combatBoresight,combatProjections,combatBearing,cameraHeading,cameraFov,pilotScreen,flightOptic:film34?kinetics:null,viewDistance:cameraView.distance,viewPeek:cameraView.peek,courseYaw,coursePitch,cameraYaw:cameraView.yaw,lead,courseFollow:follow442};
+  const routeGuide=cue&&!fxState.ejected?routeGuide435({
+   sample:readPath,s:pr.s,kph:p.speed,gate,pilot:p,aspect:camera.aspect,warning:p.recovery,
+   project:q=>{cuePoint.set(q.x,q.y,q.z);const depth=unit.copy(cuePoint).sub(camera.position).dot(viewForward);
+    cuePoint.project(camera);return {x:(1+cuePoint.x)*.5,y:(1-cuePoint.y)*.5,depth};}
+  }):null;
+  stats={routeGuide,rearHeld,nearest:rearHeld?null:tags[0]??null,tags:rearHeld?[]:tags.slice(0,3),nearby,passPan,cue,combatTarget:rearHeld?null:combatTarget,combatSubTarget:rearHeld&&!(state.config?.combat35&&pc.subFacing35==='rear')?null:combatSubTarget,combatBoresight:rearHeld?null:combatBoresight,combatProjections,combatBearing,cameraHeading,cameraFov,pilotScreen,flightOptic:film34?kinetics:null,viewDistance:cameraView.distance,viewPeek:cameraView.peek,courseYaw,coursePitch,cameraYaw:cameraView.yaw,lead,courseFollow:follow442};
   const d41=fc.drift41, flow41=n(d41?.slip);
   driftTrail41.visible=!countdown&&!rearHeld&&!p.recovery&&!fxState.ejected&&state.phase==='race'&&
    (d41?.mode==='drift'||d41?.mode==='recover')&&Math.abs(flow41)>.035;

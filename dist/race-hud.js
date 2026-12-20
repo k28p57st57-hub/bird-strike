@@ -175,6 +175,28 @@ export function makeRaceHud({sound,renderInfo,onFinish=()=>{}}){
  if(!$('raceCustomize')){$('raceGarage').insertAdjacentHTML('beforebegin','<button id="raceCustomize" type="button">装備を変える</button>');}
  put('raceRetry','もう一度');
  const aperture=$('raceAperture');
+ const route435=document.createElement('div');route435.className='route435';route435.hidden=true;
+ route435.setAttribute('aria-hidden','true');aperture.before(route435);
+ const pins435=Array.from({length:4},(_,i)=>{
+  const e=document.createElement('span');e.className='routePin435 routePin435-'+i;e.hidden=true;
+  const icon=node('svg',{viewBox:'0 0 36 26'}),path=node('path',{d:i===3?'M12 4H4V11 M24 4H32V11 M4 15V22H12 M32 15V22H24':'M7 17L18 8L29 17'});
+  icon.append(path);const label=document.createElement('b');e.append(icon,label);route435.append(e);return {e,label};
+ });
+ function paintRoute435(guide,aim){
+  route435.hidden=!guide;if(!guide)return;
+  const points=[guide.marker,guide.route[0],guide.route[1],guide.gate];
+  pins435.forEach(({e,label},i)=>{
+   const q=points[i];e.hidden=!q;if(!q)return;
+   e.style.transform='translate3d('+q.x.toFixed(4)*100+'cqw,'+q.y.toFixed(4)*100+'cqh,0) translate(-50%,-50%)';
+   e.style.setProperty('--bearing435',q.angle.toFixed(1)+'deg');
+   e.dataset.edge=String(q.edge);e.dataset.warn=String(!!q.warning);
+   const near=aim&&Math.hypot((q.x-aim.x)*1.8,q.y-aim.y)<.093;
+   e.dataset.aim=String(!!near);
+   const rise=q.height==='上昇'?'↑ 上昇':q.height==='下降'?'↓ 下降':'';
+   const text=i===3?(q.goal?'周回ゲート':'ゲート')+(rise?'　'+rise:''):i===0?rise:'';
+   if(label.textContent!==text)label.textContent=text;
+  });
+ }
  const sum=document.createElement('p');sum.id='finishItems';$('finishCombat').after(sum);
  const identityChip36=document.createElement('span');identityChip36.className='identityChip36';identityChip36.hidden=true;identityChip36.setAttribute('aria-hidden','true');$('raceHud').append(identityChip36);
  let identityCue36=newIdentityCue36();
@@ -256,7 +278,9 @@ export function makeRaceHud({sound,renderInfo,onFinish=()=>{}}){
   }
   const cue=view?.cue;
   aperture.dataset.nearSight=String(!!(cue&&aim&&Math.hypot(cue.x-aim.x,(cue.y-aim.y)*.6)<.05));
-  aperture.hidden=!cue;
+  const routeGuide435=r.elapsed>.9&&!view?.rearHeld?view?.routeGuide:null;
+  paintRoute435(routeGuide435,aim??view?.combatSubTarget);
+  aperture.hidden=!cue||!!routeGuide435;
   if(cue){aperture.style.left=(cue.x*100).toFixed(1)+'%';aperture.style.top=(cue.y*100).toFixed(1)+'%';aperture.dataset.warn=String(cue.warn);aperture.dataset.edge=String(cue.edge);aperture.style.setProperty('--back-cue',(cue.recoverAngle??0)+'deg');}
   radar.draw(r,view,now);
   const activePosition=r.phase==='race'&&!(fl.combat?.ejectUntil>r.elapsed)&&!!space;

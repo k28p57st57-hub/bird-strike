@@ -1,7 +1,7 @@
-# BIRD STRIKE 4.3.4
+# BIRD STRIKE 4.3.5
 
-Play: https://bird-strike.rightwood1.chatgpt.site/
+Public game: https://bird-strike.rightwood1.chatgpt.site/
 
-This release refines gradual horizontal pad response without changing camera or combat rules.
+This release improves the in-race route and altitude guidance. Flight physics, camera, aiming, saved progress and content are unchanged.
 
-`dist/` contains the exact static game files used by the public build. To run locally: `python3 -m http.server 8000 --directory dist`. After editing runtime assets in `dist/`, run `node tools/build-restore43.mjs` to refresh this release’s asset namespace. Hosting metadata and private backups are kept separate.
+Serve dist/ as a static website. To regenerate the versioned assets from the source files, run node tools/build-restore43.mjs .
