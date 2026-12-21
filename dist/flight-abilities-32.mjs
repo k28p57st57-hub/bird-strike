@@ -1,3 +1,4 @@
+import {F440,frame440,clearFrame440} from './frame-ability-440.mjs';
 // Sport-fiction flight traits; no change to course geometry or control bindings.
 import {ROSTER32} from './loadouts-25.mjs';
 import {PURSUIT33,offerPursuit33,stepPursuit33,debitPursuit33} from './pursuit-33.mjs';
@@ -21,7 +22,7 @@ export function entrantProfile32(row,index){
 export function newFlightAbility32(){return {quick:[],encoreReady:0,encoreUntil:0,glide:0,low:0,skimUntil:0,
  skimBoostUntil:0,brake:0,hoverUntil:0,hoverReady:0,dive:0,fallUntil:0,fallReady:0,straight:0,
  attackAt:0,fireHold:0,nonstop:false,scavenger:false,glideOn:false,hijackReady:0,approachUntil:0,approachTarget:null,approachSpent:0};}
-export function clearFlightAbility32(p,now=0){if(p.abilities32){const a=newFlightAbility32();a.attackAt=now;p.abilities32=a;}}
+export function clearFlightAbility32(p,now=0){if(p.abilities32){const a=newFlightAbility32();a.attackAt=now;p.abilities32=a;}clearFrame440(p);}
 export function noteAbility32(r,p,name,time=r.elapsed){r.events.push({type:'ability32',ability:name,pilot:p.id,time});}
 export function raceCommandAbility32(r,p,action){
  const a=p.abilities32;if(!a||!['up','down'].includes(action))return;
@@ -43,13 +44,15 @@ const clampBoost=(s,b)=>{s.boost=clamp(s.boost+b,0,1);};
 export function flightEffects32(r,p,c,dt){
  const a=p.abilities32;if(!a)return null;
  const t=r.elapsed,l=p.loadout,s=p.flight,q=p.projection,pid=l.pilotId,f=l.packId??l.craftId,e=l.engineKind;
- let accel=1, speed=1, steer=1, boostCost=1, climb=1;
+ let accel=1, speed=1, steer=1, boostCost=1, climb=1, forward440=1, pivot440=false, window440=false;
+ const v440=frame440(p), can440=(!v440||p.started&&p.recovery.mode!=='outside'&&!(p.combat?.staggerUntil>t)&&!p.combat?.ejectUntil);
+ const frameAccel=n=>{if(v440)forward440*=n;else accel*=n;};
  if(c.brake)a.brake+=dt;else{
-  if(f==='hummingbird'&&a.brake>=.3-1e-8&&t>=a.hoverReady){a.hoverUntil=t+.65;a.hoverReady=t+4;noteAbility32(r,p,'hoverstep');}
+  if(f==='hummingbird'&&can440&&a.brake>=.3-1e-8&&t>=a.hoverReady){a.hoverUntil=t+(v440?F440.hover[0]:.65);a.hoverReady=t+4;noteAbility32(r,p,'hoverstep');}
   a.brake=0;
  }
  if(a.encoreUntil>t&&Math.abs(c.x)>=.09)steer*=1.15;
- if(a.hoverUntil>t&&!c.brake)accel*=1.25;
+ if(a.hoverUntil>t&&!c.brake&&can440)frameAccel(v440?1.22:1.25);
  if(pid==='kai'&&p.started&&p.recovery.mode!=='outside'){
   if(q.vertical<=-.6*q.halfH){a.low+=dt;if(a.low>=1-1e-8)a.skimUntil=t+3;}
   else a.low=0;
@@ -58,8 +61,8 @@ export function flightEffects32(r,p,c,dt){
  const healthy=p.started&&p.recovery.mode!=='outside'&&!(p.combat?.staggerUntil>t)&&!c.brake;
  if(f==='albatross'){
   if(healthy&&Math.abs(s.velocityPitch)<.12&&!c.boost&&!s.boosting&&Math.abs(c.y??0)<.25)a.glide+=dt;else a.glide=0;
-  if(a.glide>=2){
-   clampBoost(s,.20*dt/l.boostSeconds);
+  if(a.glide>=(v440?F440.glide:2)){
+   clampBoost(s,(v440?.27:.20)*dt/l.boostSeconds);
    if(!a.glideOn){a.glideOn=true;noteAbility32(r,p,'glide');}
   }else a.glideOn=false;
  }
@@ -69,8 +72,8 @@ export function flightEffects32(r,p,c,dt){
  }
  if(f==='vulture'&&p.combat){
   const q=r.pilots[p.combat.target];
-  const valid=alive(q)&&p.combat.target!=null&&q.combat?.load/Math.max(1,q.combat.maxLoad??q.loadout.toughness)>=.7&&forward(p,q)&&!blocked(r,p,q);
-  if(valid){speed*=1.06;accel*=1.10;if(!a.scavenger)noteAbility32(r,p,'scavenger');}
+  const valid=alive(q)&&p.combat.target!=null&&q.combat?.load/Math.max(1,q.combat.maxLoad??q.loadout.toughness)>=(v440?.65:.7)&&can440&&forward(p,q)&&!blocked(r,p,q);
+  if(valid){speed*=1.06;frameAccel(v440?1.12:1.10);if(!a.scavenger)noteAbility32(r,p,'scavenger');}
   a.scavenger=!!valid;
  }
  if(pid==='luca'){
@@ -82,14 +85,14 @@ export function flightEffects32(r,p,c,dt){
  if(f==='crane')a.static40=stable?(a.static40??0)+dt:0;
  if(f==='peacock'){
   if((r.config.stage43||!p.index&&!r.cpuPlayer)&&a.roll40&&s.rollDuration<=0&&t>=(a.fanCD40??0)&&healthy&&(a.rollHit40??-Infinity)===(p.combat?.hitAt??-Infinity)){
-   a.fan40=t+.7;a.fanCD40=t+4;noteAbility32(r,p,'fan40');
+   a.fan40=t+(v440?F440.fan[0]:.7);a.fanCD40=t+(v440?F440.fan[1]:4);noteAbility32(r,p,'fan40');
   }
   a.roll40=s.rollDuration>0;if(a.roll40&&!a.rollMarked40)a.rollHit40=p.combat?.hitAt??-Infinity;a.rollMarked40=a.roll40;
   if(healthy&&t<a.fan40)steer*=1.18;
  }
  const boosting=!!c.boost&&!c.brake&&s.boost>0;
  if(f==='frigate'){
-  if(!boosting&&a.boostTime40>=1.2&&stable&&t>=(a.cruiseCD40??0)){a.cruise40=t+.7;a.cruiseCD40=t+8;noteAbility32(r,p,'cruise40');}
+  if(!boosting&&a.boostTime40>=1.2&&stable&&t>=(a.cruiseCD40??0)){a.cruise40=t+(v440?F440.cruise[0]:.7);a.cruiseCD40=t+8;noteAbility32(r,p,'cruise40');}
   if(!stable||boosting)a.cruise40=0;
   a.boostTime40=boosting?(a.boostTime40??0)+dt:0;
  }
@@ -98,14 +101,14 @@ export function flightEffects32(r,p,c,dt){
   if(square){a.foldClock441=(a.foldClock441??0)+dt;if(a.foldClock441>=.7)a.foldArmed441=true;}
   else a.foldClock441=0;
   if(!healthy||Math.abs(c.x??0)>.30||Math.abs(s.velocityPitch)>.40||s.velocityPitch<-.15){a.foldArmed441=false;a.foldUntil441=0;}
-  if(a.foldArmed441&&s.velocityPitch>=.060&&s.velocityPitch<.40){a.foldArmed441=false;a.foldUntil441=t+1.6;noteAbility32(r,p,'fold441');}
-  if(a.foldUntil441>t&&s.velocityPitch>0)climb*=.65;
+  if(a.foldArmed441&&s.velocityPitch>=.060&&s.velocityPitch<.40){a.foldArmed441=false;a.foldUntil441=t+(v440?F440.fold:1.6);noteAbility32(r,p,'fold441');}
+  if(a.foldUntil441>t&&s.velocityPitch>0)climb*=v440?.60:.65;
  }
  if((f==='avocet'||l.subKind==='sidecar')&&s.slideDuration43>0){s.slideWas441=t;s.lastSlide441=s.slideSign43;}
  else if(f==='avocet'&&t-(s.slideWas441??-Infinity)<.35&&Math.sign(c.x)===s.lastSlide441&&Math.abs(c.x)>.16&&a.pivotSpent441!==s.slideWas441){
-  a.pivotSpent441=s.slideWas441;a.pivotTurn441=t+.55;noteAbility32(r,p,'finturn441');
+  a.pivotSpent441=s.slideWas441;a.pivotTurn441=t+(v440?F440.avocet:.55);noteAbility32(r,p,'finturn441');
  }
- if(a.pivotTurn441>t){if(!healthy||Math.sign(c.x)===-s.lastSlide441)a.pivotTurn441=0;else if(Math.abs(c.x)>.10)steer*=1.21;}
+ if(a.pivotTurn441>t){if(!healthy||Math.sign(c.x)===-s.lastSlide441)a.pivotTurn441=0;else if(Math.abs(c.x)>.10){steer*=1.21;pivot440=true;}}
  if(e==='longtail'){
   if(!boosting&&a.tailCharge441>=.4&&!c.brake&&healthy)a.tailUntil441=t+.65;
   a.tailCharge441=boosting?(a.tailCharge441??0)+dt:0;
@@ -132,19 +135,20 @@ export function flightEffects32(r,p,c,dt){
  // Expansion effects, isolated to new equipment IDs.
  if(f==='rosefinch'){
   const sliding=s.slideDuration43>0;
-  if(a.slide438&&!sliding&&healthy&&t>=(a.frameReady438??0)){a.frameUntil438=t+.65;a.frameReady438=t+4;}
-  a.slide438=sliding;if(healthy&&a.frameUntil438>t)accel*=1.12;
+  if(a.slide438&&!sliding&&healthy&&t>=(a.frameReady438??0)){a.frameUntil438=t+(v440?F440.slide[0]:.65);a.frameReady438=t+4;}
+  a.slide438=sliding;if(healthy&&a.frameUntil438>t&&(!v440||!boosting)){frameAccel(1.12);window440=true;}
  }
  if(f==='archaeopteryx'){
-  if(boosting&&!a.preBoost438&&(a.quiet438??0)>=3)a.frameUntil438=t+.8;
+  if(boosting&&!a.preBoost438&&(a.quiet438??0)>=3&&can440)a.frameUntil438=t+(v440?F440.quiet[0]:.8);
+  if(v440&&!boosting)a.frameUntil438=0;
   a.quiet438=boosting?0:(a.quiet438??0)+dt;a.preBoost438=boosting;
-  if(boosting&&a.frameUntil438>t)boostCost*=.86;
+  if(boosting&&a.frameUntil438>t&&can440)boostCost*=.86;
  }
  if(f==='ribbontail'){
   const turning=Math.abs(c.x??0)>.58&&healthy;
-  if(!turning&&Math.abs(c.x??0)<.2&&healthy&&(a.turn438??0)>=.6&&t>=(a.frameReady438??0)){a.frameUntil438=t+.5;a.frameReady438=t+5;}
+  if(!turning&&Math.abs(c.x??0)<.2&&healthy&&(a.turn438??0)>=.6&&t>=(a.frameReady438??0)){a.frameUntil438=t+(v440?F440.tail[0]:.5);a.frameReady438=t+5;}
   a.turn438=turning?(a.turn438??0)+dt:0;
-  if(healthy&&a.frameUntil438>t)accel*=1.10;
+  if(healthy&&a.frameUntil438>t){frameAccel(1.10);window440=true;}
  }
  if(e==='sapiens'){
   const hit=p.combat?.hitAt??-Infinity;
@@ -192,7 +196,7 @@ export function flightEffects32(r,p,c,dt){
    a.approachSpent+=dt;accel*=1.08;
   }else a.approachUntil=0;
  }else if(c.brake)a.approachUntil=0;
- return {accelFactor32:clamp(accel,.65,1.30),speedFactor32:clamp(speed,1,1.075),steerFactor32:steer,boostCost32:clamp(boostCost,.78,1.05),climbFactor32:climb,cruise40:t<a.cruise40||t<a.tailUntil441,rollEfficiency40:e==='iris',vane40:e==='widevane',torque40:e==='torquevane'&&!!c.brake};
+ return {...(v440?{frameForward440:Math.min(1.23,forward440),frameCruise440:t<a.cruise40,framePivot440:pivot440,frameWindow440:window440}:{}),accelFactor32:clamp(accel,.65,1.30),speedFactor32:clamp(speed,1,1.075),steerFactor32:steer,boostCost32:clamp(boostCost,.78,1.05),climbFactor32:climb,cruise40:t<a.cruise40||t<a.tailUntil441,rollEfficiency40:e==='iris',vane40:e==='widevane',torque40:e==='torquevane'&&!!c.brake};
 }
 export function collectFlightEvents32(r,start,previous){
  const t=r.elapsed, events=r.events.slice(start);

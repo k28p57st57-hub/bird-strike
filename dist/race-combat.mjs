@@ -1,3 +1,4 @@
+import {F440,frame440,pulseFrame440} from './frame-ability-440.mjs';
 import {PLATE42,frontShield42,shieldLoad42} from './shield-42.mjs';
 import {hullParts42,sweptContact42,contactResponse42,applyContact42,rollingStrike43} from './race-contact-42.mjs';
 import {mainSpec39,weaponContact39} from './balance-39.mjs';
@@ -67,16 +68,17 @@ function addStagger(r,p,source,t,kind,shot){
  const s=p.combat,cfg=STAGGER;
  if(r.config?.combatLegacy||r.config?.stagger===false||t<s.staggerImmuneUntil||!source||(!['sub','main'].includes(kind)&&!(shot?.points>0)))return;
  let pts=shot?.points??(kind==='sub'?3:enabled25(r)&&source.combat.mainKind==='gattling'?.5:1);
- if(source.loadout?.packId==='eagle'&&source.projection&&p.projection&&source.projection.vertical-p.projection.vertical>3){
-  pts*=1.2;
+ if(source.loadout?.packId==='eagle'&&source.projection&&p.projection&&source.projection.vertical-p.projection.vertical>(frame440(source)?2.6:3)){
+  pts*=frame440(source)?1.25:1.2;
+  pulseFrame440(source,t);
   if(r.config.identity36&&t-(source.combat.highCue36??-Infinity)>.86){
    source.combat.highCue36=t;event(r,'ability32',source,{ability:'highground',time:t,target:p.id});
   }
  }
  const own=source.combat;
  if(source.loadout?.packId==='woodpecker'){
-  const old=own.drumming32, n=old?.id===p.id&&old.at+1>=t?(old.volley===shot?.volley?old.n:old.n+1):1;
-  own.drumming32={id:p.id,at:t,n,volley:shot?.volley};pts*=1+Math.min(.2,(n-1)*.04);
+  const old=own.drumming32, n=old?.id===p.id&&old.at+(frame440(source)?1.18:1)>=t?(old.volley===shot?.volley?old.n:old.n+1):1;
+  own.drumming32={id:p.id,at:t,n,volley:shot?.volley};pts*=1+Math.min(frame440(source)?.25:.2,(n-1)*(frame440(source)?.05:.04));
  }
  // Gatling's fast stream contributes half a point per spark so it cannot
  // force a BREAK in half the baseline time; raw load still accumulates.
@@ -192,7 +194,7 @@ function aimGrade(r,p,q,origin,tune,audit=null){
  if(modern&&(!sameVirtualLane34(p,q)||aim35(r)&&p.lap!==q.lap))return reject('other-lane');
  const a0=Math.acos(clamp(dot(face,delta)/Math.max(d,.01),-1,1));
  const staged=aim35(r), memo=p.combat.lock35;
- const remembered=staged&&memo?.id===q.id&&r.elapsed-memo.last<=.8+((p.abilities32?.static40??0)>=1.2?.25:0);
+ const remembered=staged&&memo?.id===q.id&&r.elapsed-memo.last<=.8+((!frame440(p)||p.loadout?.craftId==='crane')&&(p.abilities32?.static40??0)>=(frame440(p)?F440.crane:1.2)?(frame440(p)?.60:.25):0);
  const holdExtra=modern&&r.config?.holdWiden34===true&&p.combat.userHold34?.04:0;
  if(d<2.7)return reject('overlap');
  if(d>tune.range)return reject('range');
@@ -262,7 +264,8 @@ function updateAim25(r,p){
  if(staged){
   const target=r.pilots[keepId];
   const forget=keepId!=null&&(!eligible(target,r.elapsed)||!sameVirtualLane34(p,target)||p.lap!==target.lap);
-  s.static40=p.loadout?.craftId==='crane'&&(p.abilities32?.static40??0)>=1.2;
+  s.static40=p.loadout?.craftId==='crane'&&(p.abilities32?.static40??0)>=(frame440(p)?F440.crane:1.2);
+  if(frame440(p)){s.frameHold440=.60;s.frameSnap440=1.20;}
   s.snap40=p.loadout?.craftId==='shrike';
   s.cradle441=p.loadout?.supportKind==='aimcradle';
   const lostByEvade=s.cradle441&&target&&(target.flight.slideDuration43>0||target.flight.rollDuration>0);
@@ -541,7 +544,8 @@ function load(r,p,n,source,time,kind,shot){
    if(key==='squall')n*=1-.38*clamp((distance-21)/21,0,1);
   }
   const face=fwd(p), f=frontShield42(p,face,shot);
-  const guard=shieldLoad42({state:s,time,kind,shot,forward:f,raw:n,max:upper,reactive:settings(p).shield===true||settings(p).reactiveShield===true,hornbill:settings(p).craftId==='hornbill'});
+  const guard=shieldLoad42({state:s,time,kind,shot,forward:f,raw:n,max:upper,reactive:settings(p).shield===true||settings(p).reactiveShield===true,hornbill:settings(p).craftId==='hornbill'&&(frame440(p)?.14:true)});
+  if(f&&kind==='main'&&n>0&&settings(p).craftId==='hornbill')pulseFrame440(p,time);
   if(guard.started)event(r,'deflect',p,{time,target:p.id});
   const primary=n;
   n=guard.amount;
@@ -555,7 +559,7 @@ function load(r,p,n,source,time,kind,shot){
  if(kind==='main'&&source){
   const forwardHit=dot(fwd(p),unit(v(shot?.origin??source,p)))>=.68;
   if(forwardHit){
-   if(settings(p).craftId==='hornbill')n*=.90;
+   if(settings(p).craftId==='hornbill'){n*=frame440(p)?.86:.90;pulseFrame440(p,time);}
    if(s.plateUntil40>time){
     n=raw40*.55;s.plateUntil40=0;
     event(r,'sub-zone32',p,{time,kind:'deflector',point:copy(p),target:p.id});
@@ -566,7 +570,7 @@ function load(r,p,n,source,time,kind,shot){
   if(key==='squall')n*=1-.38*clamp((d40-21)/21,0,1);
  }
  }
- if(settings(p).craftId==='victoria'&&kind==='sub'&&!p.flight.boosting&&!shot?.splash40)n*=.92;
+ if(settings(p).craftId==='victoria'&&kind==='sub'&&!p.flight.boosting&&!shot?.splash40){n*=frame440(p)?.88:.92;pulseFrame440(p,time);}
  if(settings(p).supportKind==='filigree'&&kind==='main'&&time-(s.hitAt??-Infinity)>=2.5)n*=.82;
  if(shot?.splash40&&settings(p).supportKind==='lamella'){n*=.85;s.lamella40=time+.5;}
  if(shot?.anchor40)s.anchorUntil40=Math.max(s.anchorUntil40??0,time+.6);
@@ -742,7 +746,7 @@ export function updateCombat(r,prev,controls,finishFractions,respawn){
   }
   if(hasHazards36(r)){
    const echo=r.config.stage42&&settings(p).packId==='kiwi';
-   const closest=watchedHazards36(r,p,echo?Math.min(58,23+.90*Math.max(5,p.kph/17.55)):23)[0];
+   const closest=watchedHazards36(r,p,echo?Math.min(58,23+(frame440(p)?1.18:.90)*Math.max(5,p.kph/17.55)):23)[0];
    s.echoTrap42=echo&&closest?closest.h:null;
    if(closest){
     const {h,dist}=closest;
@@ -782,8 +786,9 @@ export function updateCombat(r,prev,controls,finishFractions,respawn){
     for(const [p,source,impulse] of [[a,b,left],[b,a,right]]){
      if(contact42)applyContact42(p,impulse,t,p.recovery?.mode!=='ok'?.68:1);else applyContact36(p,impulse);
      add(r,p,'contacts');
-     if((!contact42||impulse.grade>=2)&&r.config.identity36&&p.loadout?.packId==='kingfisher'&&(p.flight.dive||p.flight.velocityPitch<-.53))
-      event(r,'ability32',p,{ability:'piercedive',time:t,target:source.id});
+     if(contact42&&impulse.cask&&p.loadout?.packId==='hornbill')pulseFrame440(p,t);
+     if((!contact42||impulse.grade>=2)&&r.config.identity36&&p.loadout?.packId==='kingfisher'&&(p.flight.dive||p.flight.velocityPitch<-.53)){
+      if(!contact42||impulse.diveBrace440)pulseFrame440(p,t);event(r,'ability32',p,{ability:'piercedive',time:t,target:source.id});}
      const shot={impact:hit.point,previous:copy(source),contact36:true};
      pending.push({at:hit.hit,p,source,n:impulse.pressure,kind:'contact',shot});
      event(r,'contact',p,{source:source.id,target:p.id,point:hit.point,weight:impulse.pressure,severity:impulse.severity,time:t,wing:hit.wing,
@@ -934,7 +939,7 @@ export function updateCombat(r,prev,controls,finishFractions,respawn){
    if(incoming){
     const swept=range(before,next,incoming,incoming,.62).hit;
     if(swept<best){
-     shot.dead=incoming.dead=true;owner.combat.interceptReady42=t+6;owner.combat.interceptFx42=t+.4;
+     shot.dead=incoming.dead=true;owner.combat.interceptReady42=t+(frame440(owner)?F440.intercept:6);owner.combat.interceptFx42=t+.4;pulseFrame440(owner,t,.42);
      event(r,'intercept42',owner,{point:mix(before,next,swept),time:t,id:incoming.id});continue;
     }
    }
@@ -1024,11 +1029,12 @@ function coolingRate32(r,p){
  let more=0;
  if(p.loadout?.pilotId==='victor'&&targets32(r,p,weapon(p).range).length>=2)more+=.25;
  if(p.loadout?.supportKind==='altimeter'&&p.projection?.halfH>0&&p.projection.vertical>=p.projection.halfH/3)more+=.15;
- if(p.loadout?.craftId==='sociable'&&r.pilots.filter(q=>q!==p&&eligible(q,r.elapsed)&&atlas(q,p)<15).length>=2)more+=.14;
+ const colony=p.loadout?.craftId==='sociable'&&r.pilots.filter(q=>q!==p&&eligible(q,r.elapsed)&&atlas(q,p)<15).length>=2;
  const k=p.loadout?.supportKind;
  if(k==='sylphide'&&p.abilities32?.supportUntil438>r.elapsed)more+=.18;
  if(k==='satin'&&p.abilities32?.supportUntil438>r.elapsed&&!p.flight.boosting)more+=.20;
  if(k==='vertebra'&&Math.abs(p.flight.velocityPitch??0)>.35)more+=.17;
+ if(colony){if(frame440(p)&&more<.35&&p.flight.heat>0)p.combat.colonyAt440=r.elapsed;more+=frame440(p)?.19:.14;}
  return Math.min(.35,more);
 }
 function coolOld32(r,p,control,entered=false){
@@ -1085,7 +1091,7 @@ function updateStealth32(r,p){
  const s=p.combat,t=r.elapsed;
  const rawDist=r.pilots.some(q=>q!==p&&eligible(q,t)&&atlas(q,p)<10);
  const lastActivity=Math.max(s.lastAttack32,s.hitAt,s.resumedAt32??0,0);
- if(settings(p).packId==='owl')s.stealth32=t-lastActivity>=3&&!rawDist;
+ if(settings(p).packId==='owl')s.stealth32=t-lastActivity>=(frame440(p)?F440.owl:3)&&!rawDist;
  if(settings(p).pilotId!=='noel')return;
  const face=fwd(p), target=r.pilots.find(q=>q!==p&&eligible(q,t)&&atlas(q,p)<23&&dot(face,unit(v(q,p)))>.83&&dot(fwd(q),face)>.86&&!seen(r.combat,p,q));
  if(t<(s.sneakAgain32??0))return;

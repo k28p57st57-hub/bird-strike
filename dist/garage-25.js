@@ -1,3 +1,4 @@
+import {frameAction440} from './loadouts-25.mjs';
 import {owned40,usable40,ownedDefaults40} from './championship-40.mjs';
 import {GEAR, GEAR_SLOTS, PILOTS, CRAFT, defaultGear} from "./loadouts-25.mjs";
 import {makeKit, saveKitPreset, restoreDefaultGear} from "./kit-save-26.mjs";
@@ -23,8 +24,8 @@ const MAKER_COLORS={AERON:'#41688d',BULWARK:'#89632f',VEXEL:'#a4443c',NOX:'#623e
 const makers=['AERON','AERON','BULWARK'];
 const codes=['AR-01','AR-07','BW-08'];
 export const FRAME_LOOKS=Object.freeze(Object.fromEntries(Object.entries(CRAFT).map(([id,f],i)=>[id,{
- ...(FRAME_LOOKS31[id]??{name:f.name,tag:f.role,skill:f.system,skillText:f.action,weapon:''}),
- gear:f.gear.map(k=>GEAR[k]?.name??k),maker:f.maker??makers[i]??'BAYFRONT',number:i+1,
+ ...(FRAME_LOOKS31[id]??{name:f.name,tag:f.role,skill:f.system,weapon:''}),
+ skillText:frameAction440(id),gear:f.gear.map(k=>GEAR[k]?.name??k),maker:f.maker??makers[i]??'BAYFRONT',number:i+1,
  typeCode:f.typeCode??codes[i]??id.toUpperCase(),color:MAKER_COLORS[f.maker??makers[i]]??'#426579'
 }])));
 export function syncHome32(kit,doc=globalThis.document){
@@ -86,7 +87,7 @@ const choiceTitle=(name,id)=>html(name??id);
 const describe=(id)=>{
  const a=PILOT_LOOKS[id],f=FRAME_LOOKS[id];
  if(a)return [PILOTS[id].role,a.skillText,a.story];
- if(f)return [CRAFT[id].role,CRAFT[id].action,f.tag];
+ if(f)return [CRAFT[id].role,frameAction440(id),f.tag];
  return LABELS[id]?.slice(0,3)??[GEAR[id]?.tag??GEAR[id]?.name??'',GEAR[id]?.action??'',GEAR[id]?.weakness??''];
 };
 function metric33(row,note=false){

@@ -1,3 +1,4 @@
+import {FRAME_440} from './frame-ability-440.mjs';
 import {CRAFT438,GEAR438,IDS438} from './catalog-438.mjs';
 import {CRAFT441, GEAR441, IDS441} from './catalog-441.mjs';
 import {CRAFT42} from './frame-catalog-42.mjs';
@@ -107,10 +108,13 @@ export const PRODUCTION_BALANCE33=Object.freeze({bisonSpeed:.97,stage33:true,loa
 export const PRODUCTION_BALANCE37=Object.freeze({...PRODUCTION_BALANCE33,stage37:true,frameTuning37:FRAME_TUNING37});
 export const PRODUCTION_BALANCE39=Object.freeze({...PRODUCTION_BALANCE37,stage39:true,frameTuning37:FRAME_TUNING39});
 export const PRODUCTION_BALANCE40=Object.freeze({...PRODUCTION_BALANCE39,stage40:true});
+export const PRODUCTION_BALANCE440=Object.freeze({...PRODUCTION_BALANCE40,frame440:true});
+export const frameAction440=(id)=>FRAME_440[id]?.[4]??CRAFT[id]?.action;
 export const PERFECT_LINE_RADIUS=1.9; // 15 m nominal, enlarged to ~18.5 m diameter to reward reachable precision at Bayfront scale.
 const cache=new Map();
 export function getLoadout(pilotId='axel',craftId='falcon',selection, balance){
  const pilot=Object.hasOwn(PILOTS,pilotId)?PILOTS[pilotId]:PILOTS.axel, craft=frameFor(craftId);
+ const frame440=balance?.frame440===true, [deltaSpeed,deltaThrust,deltaTough,deltaBoost]=frame440?(FRAME_440[craft.id]??[0,0,0,0]):[0,0,0,0];
  const gearChoices=normalizeGear(selection,craft.id), ids=SLOT_KEYS.map(key=>gearChoices[key]);
  const standard=ids.every((key,i)=>key===craft.gear[i]);
  const id=pilot.id+':'+craft.id+(standard?'':':'+ids.join(':'));
@@ -120,16 +124,16 @@ export function getLoadout(pilotId='axel',craftId='falcon',selection, balance){
  const loadLimit33=t33&&Number.isFinite(balance?.loadLimit33)?clamp(balance.loadLimit33,0,.08):0;
  const nominal33=t33&&Number.isFinite(balance.frameOffsets33?.[craft.id])?clamp(balance.frameOffsets33[craft.id],-12,15):0;
  const tune=frameTuning37(balance,craft.id);
- const cacheId=id+(t33?'@33:'+lift33+':'+loadLimit33+':'+nominal33:'')+
+ const cacheId=id+(frame440?'@440':'')+(t33?'@33:'+lift33+':'+loadLimit33+':'+nominal33:'')+
   (balance?.stage37?'@37:'+tune.speed+':'+tune.accel+':'+tune.boost+':'+tune.seconds:'')+(balance?.stage39?'@39':'')+(bison!==GEAR.bison.speed||highPayloadPenalty?'@'+bison+':'+highPayloadPenalty:'');
  if(cache.has(cacheId))return cache.get(cacheId);
  const gear=Object.freeze(ids.map(k=>GEAR[k])), gearMass=gear.reduce((v,g)=>v+g.mass,0);
- const mod=key=>gear.reduce((v,g)=>v*(g[key]??1),1), baseSpeed=(craft.id==='ostrich'?lift33:craft.speed)+nominal33+tune.speed, speed=Math.round(baseSpeed*(gearChoices.engine==='bison'?bison:mod('speed'))*100)/100;
- const mass=gearMass+pilot.mass+craft.mass, thrust=Math.round(craft.thrust*mod('thrust')), mobility=Math.round(craft.mobility*mod('mobile')*100)/100;
+ const mod=key=>gear.reduce((v,g)=>v*(g[key]??1),1), baseSpeed=(craft.id==='ostrich'?lift33:craft.speed)+nominal33+tune.speed+deltaSpeed, speed=Math.round(baseSpeed*(gearChoices.engine==='bison'?bison:mod('speed'))*100)/100;
+ const mass=gearMass+pilot.mass+craft.mass, thrust=Math.round((craft.thrust+deltaThrust)*mod('thrust')), mobility=Math.round(craft.mobility*mod('mobile')*100)/100;
  // Translated to bounded gameplay coefficients; exact Falcon × Axel handling is kept.
  const stockGearMass=(craft.id==='swallow'?parts('needle','pulse','feather','tank'):craft.gear).reduce((m,id)=>m+GEAR[id].mass,0);
  const stockEngine=GEAR[craft.gear[2]], payload=craft.payload, sparePayload=payload-gearMass;
- const loadFactor=clamp((1+(stockGearMass-gearMass)*(craft.id==='raven'&&gearMass>stockGearMass?.8:1)/145)*(mod('mobile')/(stockEngine.mobile??1)),.78,1.23);
+ const loadFactor=clamp((1+(stockGearMass-gearMass)*(craft.id==='raven'&&gearMass>stockGearMass?(frame440?.65:.8):1)/145)*(mod('mobile')/(stockEngine.mobile??1)),.78,1.23);
  const massFactor=clamp(1+(.66-pilot.mass/100)*.19,.87,1.09)*loadFactor;
  const newFrame=!!craft.boostFactor, newPilot=pilot.number>3;
  const technique=newPilot||newFrame?1+(pilot.technique-3)*.041:1;
@@ -137,16 +141,16 @@ export function getLoadout(pilotId='axel',craftId='falcon',selection, balance){
  const mobilityScale=clamp(.62+mobility/170,.80,1.255);
  const steer=(newFrame?mobilityScale:craft.id==='swallow'?1.24:craft.id==='ostrich'?.84:1)*massFactor*technique;
  const response=(newFrame?clamp(.54+mobility/150,.78,1.24):craft.id==='swallow'?1.19:craft.id==='ostrich'?.89:1)*massFactor*technique;
- const accelMass=craft.id==='pelican'?mass-.5*(gear[0].mass+gear[1].mass):mass;
+ const accelMass=craft.id==='pelican'?mass-(frame440?.65:.5)*(gear[0].mass+gear[1].mass):mass;
  const effectiveMass=craft.id==='raven'&&gearMass>stockGearMass?accelMass-(gearMass-stockGearMass)*.2:accelMass;
  const baseAccel=craft.id==='falcon'?1.2*clamp(1+(.66-pilot.mass/100)*.19,.87,1.09)*mod('thrust')*(pilot.mass+craft.mass+stockGearMass)/mass:Math.max(.9,Math.min(1.6,1.2*(thrust/effectiveMass)/(4300/103)));
  const payloadAccelScale=1-highPayloadPenalty*clamp((gearMass/payload-.8)/.2,0,1);
  const speedLoadFactor=1-loadLimit33*clamp((gearMass/payload-.72)/.28,0,1)*clamp((baseSpeed-400)/18,0,1);
  const accel=baseAccel*payloadAccelScale*speedLoadFactor*mod('accel')*tune.accel;
- const baseBoostSeconds=craft.boost+tune.seconds, boostSeconds=baseBoostSeconds+gear.reduce((v,g)=>v+(g.boost??0),0)+(gearChoices.support==='modular'&&gearMass/payload<=.7?.55:0);
+ const baseBoostSeconds=craft.boost+tune.seconds+deltaBoost, boostSeconds=baseBoostSeconds+gear.reduce((v,g)=>v+(g.boost??0),0)+(gearChoices.support==='modular'&&gearMass/payload<=.7?.55:0);
  const result=Object.freeze({id,pilot,craft,gear,pilotId:pilot.id,craftId:craft.id,packId:craft.id,gearMass,mass,payload,sparePayload,gearChoices,standard,valid:sparePayload>=0,legal:sparePayload>=0,over:Math.max(0,-sparePayload),weightClass:mass<100?'軽量':mass<155?'中量':'重量',
-  speed,baseSpeed,maxSpeed:speed,thrust,mobility,toughness:craft.toughness,boostSeconds,baseBoostSeconds,mainKind:gearChoices.main,subKind:gearChoices.sub,engineKind:gearChoices.engine,supportKind:gearChoices.support,
-  weapon39:!!balance?.stage39,perfectLine:pilot.id==='sena',edgeRunner:pilot.id==='axel',heavyImpact:pilot.id==='bruno',tailShift:craft.id==='swallow',diveAccel:craft.id==='falcon',steady:craft.id==='ostrich',shield:gearChoices.support==='shield',
+  speed,baseSpeed,maxSpeed:speed,thrust,mobility,toughness:craft.toughness+deltaTough,boostSeconds,baseBoostSeconds,mainKind:gearChoices.main,subKind:gearChoices.sub,engineKind:gearChoices.engine,supportKind:gearChoices.support,
+  ...(frame440?{frame440,stockGearMass440:stockGearMass,baseThrust440:craft.thrust+deltaThrust}:{}),weapon39:!!balance?.stage39,perfectLine:pilot.id==='sena',edgeRunner:pilot.id==='axel',heavyImpact:pilot.id==='bruno',tailShift:craft.id==='swallow',diveAccel:craft.id==='falcon',steady:craft.id==='ostrich',shield:gearChoices.support==='shield',
   steer,response,stability,accel,payloadAccelScale,speedLoadFactor,boostFactor:(craft.boostFactor??(craft.id==='swallow'?1.77:craft.id==='ostrich'?1.78:1.47))+tune.boost});
  if(cache.size>=8192)cache.delete(cache.keys().next().value);
  cache.set(cacheId,result);return result;

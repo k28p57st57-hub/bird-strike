@@ -5,23 +5,23 @@ export const evade35=r=>r.config.combat35&&r.config.evade35!==false&&!r.config.p
 export const rear35=r=>r.config.combat35&&r.config.rear35!==false&&!r.config.practice26?(r.config.rear35===.7?.7:.5):0;
 export const rearGuided35=kind=>['missile','jackal','wasp'].includes(kind);
 export function memory35(r,s,keep,best,forget,closeRate=null){
- const t=r.elapsed, d=1/60;
+ const t=r.elapsed, d=1/60, hold=s.static40?s.frameHold440??.25:0;
  let m=s.lock35;
- if(forget||m&&t-m.last>.8+(s.static40?.25:0)+(s.cradle441?.20:0)+1e-6)m=null;
+ if(forget||m&&t-m.last>.8+hold+(s.cradle441?.20:0)+1e-6)m=null;
  let picked=(m?keep:null)??best;
  // A fleeting occlusion or bend does not jump to a weaker candidate.
- if(m&&!keep&&best&&t-m.last<.25+(s.static40?.25:0))picked=null;
+ if(m&&!keep&&best&&t-m.last<.25+hold)picked=null;
  if(m&&keep&&best?.id!==keep.id&&best.score>keep.score+.18){
   if(s.challenger!==best.id){s.challenger=best.id;s.challengeAt=t;}
   if(t-s.challengeAt+.0001>=.29)picked=best;
  }else s.challenger=null;
  if(picked){
   if(m?.id!==picked.id)m={id:picked.id,age:0,last:t};
-  m.age=clamp(m.age+d*(closeRate?.(picked)??1)*(s.snap40?1/.85:1)*(s.cradle441?.83:1)*(picked.quality>=.35?1:picked.quality>=.25?.55:.22),0,.8);
+  m.age=clamp(m.age+d*(closeRate?.(picked)??1)*(s.snap40?s.frameSnap440??1/.85:1)*(s.cradle441?.83:1)*(picked.quality>=.35?1:picked.quality>=.25?.55:.22),0,.8);
   m.last=t;m.progress=m.age/.8;
   m.phase=m.age>=.8-1e-6?'locked':m.age>=.35-1e-6?'locking':'search';
  }else if(m){
-  m.age=Math.max(0,m.age-d*.92);m.progress=m.age/.8;m.phase='lost';
+  m.age=Math.max(0,m.age-d*(hold>.25?.62:.92));m.progress=m.age/.8;m.phase='lost';
  }
  s.lock35=m;
  return picked;

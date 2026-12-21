@@ -1,3 +1,5 @@
+import {syncFrameAbility440} from './frame-ability-440.mjs';
+import {fieldWarning42} from './storm-weather-42.mjs';
 import {applyChase437} from './chase-437.mjs';
 import {airSpec43,clearAir43,stopAir43} from './air-maneuvers-43.mjs';
 import {installManeuvers41,resetManeuvers41,interruptDrift41,resolveBoost41,boostReady41,actualYaw41} from './flight-maneuvers-41.mjs';
@@ -391,6 +393,27 @@ function chooseAir43(r,p,c){
   if(command(s,dx>0?'roll-right':'roll-left'))break;
  }
 }
+// Use existing commands, not a direct ability trigger. Attempt only a safe,
+ // readable line and leave normal defence, air brake and drafting in control.
+function tryFrameManeuver440(r,p,c){
+ const k=p.loadout,s=p.flight,q=p.projection,t=r.elapsed,a=p.abilities32??{};
+ if(!k.frame440||r.config.practice26||!['peacock','avocet','rosefinch'].includes(k.packId)||
+    !p.started||p.recovery.mode!=='ok'||p.combat?.ejectUntil||p.combat?.staggerUntil>t||
+    c.brake||c.boost||s.boosting||s.dive||s.rollClock>1e-8||s.rollDuration>0||s.slideDuration43>0||
+    s.kph<k.speed*.84||t<(p.frameManeuverAt440??4))return;
+ const steer=Math.abs(c.x),margin=Math.abs(q.lateral)/q.halfW;
+ if(margin>.51||Math.abs(q.vertical)>.47*q.halfH||Math.abs(c.y)>.34)return;
+ const direction=Math.sign(c.x)||1, isRoll=k.packId==='peacock';
+ if(isRoll?(a.fanCD40>t||steer<.14||steer>.37):steer<.22||steer>.45||a.frameReady438>t)return;
+ if(r.pilots.some(o=>o!==p&&o.started&&o.lap===p.lap&&o.finishTime==null&&Math.abs(o.progress-p.progress)<8&&Math.abs(o.y-p.y)<2&&Math.hypot(o.x-p.x,o.z-p.z)<8))return;
+ if(!isRoll){
+  const d=airSpec43(k,true).reach,
+   rightDot=Math.cos(s.yaw)*q.right.x+Math.sin(s.yaw)*q.right.z;
+  if(Math.abs(q.lateral+direction*d*rightDot)>q.halfW*.69||
+     airLimit43(r,p,s,Math.cos(s.yaw)*d*direction,Math.sin(s.yaw)*d*direction)<.99)return;
+ }
+ if(command(s,isRoll?(direction>0?'roll-right':'roll-left'):(direction>0?'slide-right':'slide-left')))p.frameManeuverAt440=t+8.5;
+}
 function inputDriver(r,p,input){
  if(p.index||r.cpuPlayer){
   const control=trackInput(r,p);
@@ -438,7 +461,7 @@ function inputDriver(r,p,input){
     else p.pitchPlan41=null;
    }else if(verb){command(s,verb);raceCommandAbility32(r,p,verb);p.quick32At=r.elapsed+(tag==='mint'?1.56:2.4);}
   }
-  if(r.config.stage43)chooseAir43(r,p,control);
+  if(r.config.stage43){chooseAir43(r,p,control);tryFrameManeuver440(r,p,control);}
   return control;
  }
  let x=clamp(Number(input.x)||0,-1,1),y=clamp(Number(input.y)||0,-1,1);
@@ -742,6 +765,17 @@ function raceTick(r,input){
   if(r.events.some(e=>e.type==='overtake'&&e.pilot===0))r.pilots[0].combat.overtakeAt=r.elapsed;
  }
  if(r.config.race32)collectFlightEvents32(r,tickEventStart,priorRanks);
+ if(r.config.balance31?.frame440){
+  for(const p of r.pilots){
+   // This HUD-only query is local and throttled; CPU still uses its own existing observer.
+   if(p.index===0&&p.loadout.packId==='kiwi'&&r.course.WEATHER_ZONES&&to>=(p.frameWarningNext440??0)){
+    p.frameWarningNext440=to+.12;
+    const e=fieldWarning42(r.course,p,to);
+    p.frameWarning440=!!(e?.pulse?.echo||e?.shutter?.echo);
+   }
+   syncFrameAbility440(r,p,controls[p.index]);
+  }
+ }
  markTournamentStalls40(r);
  if(r.config.flight41)for(const p of r.pilots)if(p.dnf)interruptDrift41(p.flight,'finish');
  rank(r);

@@ -56,7 +56,7 @@ function claim(i,p,elapsed,lap,stage42){
  const s=p.flight, c=p.combat, cap=p.loadout?.boostSeconds??7;let amount=0;
  if(i.type==='boost'){amount=RING_SECONDS+(p.abilities32&&p.loadout.supportKind==='airintake'?.4:0);p.ringUntil=elapsed+amount;}
  if(i.type==='energy'){amount=Math.min(2,Math.max(0,(1-s.boost)*cap));if(amount<=1e-7)return null;s.boost=clamp(s.boost+amount/cap,0,1);p.itemStats.energySeconds+=amount;
-  if(stage42&&p.loadout?.packId==='magpie')s.reserve42=Math.min(.65,(s.reserve42??0)+(2-amount)*.50);}
+  if(stage42&&p.loadout?.packId==='magpie')s.reserve42=Math.min(p.loadout?.frame440?1.35:.65,(s.reserve42??0)+(2-amount)*.50);}
  if(i.type==='repair'){if(!c||c.ejectUntil||c.load<=1e-7)return null;amount=Math.min(200,c.load);c.load-=amount;p.itemStats.repairLoad+=amount;}
  if(i.type==='cool'){if(!c)return null;amount=s.heat;clearArcadeHeat(s);c.overheat=0;p.itemStats.heatRemoved+=amount;}
  if(isCell(i))i.readyAt=elapsed+CELL_RESPAWN;else p.itemClaimed[i.id]=lap;

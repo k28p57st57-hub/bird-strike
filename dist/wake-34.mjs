@@ -1,3 +1,4 @@
+import {F440,frame440} from './frame-ability-440.mjs';
 // 3.4 Bayfront drafting: short histories of actual, qualified game-space flight.
 const SAMPLE=.10,CAP=23,ENGAGE=.09,SWITCH=.065;
 const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
@@ -101,12 +102,14 @@ export function stepWake34(r,p,dt){
  if(!sample)s.veteran34=Math.max(0,(s.veteran34??0)-dt);
  const target=sample&&s.seconds>=ENGAGE?clamp(sample.quality*1.28):0;
  const approach=1-Math.exp(-dt*(target>s.strength?5.8:s.veteran34>0?2.5:4.7));
- if(p.loadout?.packId==='gannet'&&!sample&&before>=.8&&s.veteran34<=0){
+ if(p.loadout?.packId==='gannet'&&!sample&&before>=.8&&(frame440(p)||s.veteran34<=0)){
   s.release441=r.elapsed;s.strength441=s.strength;
   r.events?.push({type:'ability32',ability:'wake441',pilot:p.id,time:r.elapsed});
  }
  if(sample)s.release441=null;
- const wakeKept=!sample&&s.release441!=null ? (s.strength441??0)*Math.max(0,1-(r.elapsed-s.release441)/.8) : 0;
+ const keep=!sample&&s.release441!=null ? Math.max(0,1-(r.elapsed-s.release441)/(frame440(p)?F440.wake:.8)) : 0;
+ const wakeKept=(s.strength441??0)*keep;
+ if(frame440(p))s.keep441=wakeKept>s.strength*(1-approach)?keep:0;
  s.strength=Math.max(wakeKept,mix(s.strength,target,approach));
  if(s.strength<.006&&!sample)s.strength=0;
  const tune=Number.isFinite(r.config?.wakeGain34)?clamp(r.config.wakeGain34,.65,1.12):1;

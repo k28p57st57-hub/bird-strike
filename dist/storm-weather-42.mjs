@@ -154,9 +154,9 @@ export function fieldWarning42(course,p,now){
  for(const kind of ['pulse','shutter']){
   const field=z[kind];if(!field)continue;
   const gap=field.start-q.s;
-  if(gap<-(field.end-field.start+2)||gap>137+(early?rate*.9:0))continue;
+  if(gap<-(field.end-field.start+2)||gap>137+(early?rate*(p.loadout?.frame440?1.25:.9):0))continue;
   const eta=Math.max(0,gap)/rate,t=now+eta,here=sharedClock(field,now),later=sharedClock(field,t);
-  if(here.phase==='clear'&&(!early||here.untilChange>.9))continue;
+  if(here.phase==='clear'&&(!early||here.untilChange>(p.loadout?.frame440?1.25:.9)))continue;
   answer[kind]={kind,gap,eta,phase:here.phase,cycle:here.cycle,expected:later.phase==='active',
     safeSide:field.side?-cycleSide(field,later.phase==='active'?later.cycle:here.cycle+Number(here.phase==='clear')):0,
     echo:early&&(gap>105||here.phase==='clear')};
@@ -166,10 +166,10 @@ export function fieldWarning42(course,p,now){
 function observedField(r,p,field,slot,aim,lane,high){
  const q=p.projection,now=r.elapsed,gap=field.start-q.s,phase=sharedClock(field,now),style=(p.pacing??.5);
  const early=p.loadout?.packId==='kiwi'||p.loadout?.craftId==='kiwi';
- const rate=C((p.kph??300)/17.55,12,33),range=137+(early?rate*.9:0);
+ const rate=C((p.kph??300)/17.55,12,33),range=137+(early?rate*(p.loadout?.frame440?1.25:.9):0);
  // Observations use the visible event clock and measured speed; no rank,
  // opponent inputs, future exact position, or special collision rules.
- if(gap<-(field.end-field.start+2)||gap>range||phase.phase==='clear'&&(!early||phase.untilChange>.9)){p[slot]=null;return {lane,high};}
+ if(gap<-(field.end-field.start+2)||gap>range||phase.phase==='clear'&&(!early||phase.untilChange>(p.loadout?.frame440?1.25:.9))){p[slot]=null;return {lane,high};}
  const eta=Math.max(0,gap)/rate;
  const prediction=sharedClock(field,now+eta),risky=phase.phase==='active'&&gap<rate*1.6||prediction.phase==='active'||prediction.phase==='warning'&&prediction.untilChange<.46;
  const cycle=phase.cycle+(phase.phase==='clear'?1:0);

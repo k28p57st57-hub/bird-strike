@@ -148,14 +148,15 @@ export function advance(s, dt, input={}, demo=false, race=false) {
  s.pitch=sm(s.pitch,pitch+.15*s.hit,6.1*control*(loadout?.response??1)*quickResponse*(identity?.pitchResponse??1),dt);
  s.velocityPitch=sm(s.velocityPitch,s.pitch,3.6*control*(loadout?.response??1)*quickResponse,dt);
  const lateral42=Number(input.rawX41??x)||0;
+ const tuned440=loadout?.frame440===true;
  const thrustSteer42=!!input.stage42&&loadout?.packId==='penguin'&&(input.boost??s.boostRequest)&&s.boost>0&&!s.braking&&!s.rollDuration&&!s.slideDuration43&&!input.stagger41&&!input.weatherBlocked42&&s.drift41?.mode!=='drift'&&Math.abs(lateral42)>=.38;
  s.vector42=thrustSteer42?Math.sign(lateral42)*Math.min(1,Math.abs(lateral42)) : 0;
- const yawDelta=(x*.98*(s.slideDuration43>0?.76:1)*control*(loadout?.steer??1)*(input.steerFactor32??1)*(thrustSteer42?clamp(1.18/(loadout.steer??1),1,1.18):1)*(1+(braking38&&s.braking?Math.max(.60*s.brakeAmount,brakeGain38*(.72+s.brakeAmount*.46)):.60*s.brakeAmount))+.13*s.hit*(input.torque40?.76:1))*dt;
+ const yawDelta=(x*.98*(s.slideDuration43>0?.76:1)*control*(loadout?.steer??1)*(input.steerFactor32??1)*(thrustSteer42?clamp((tuned440?1.23:1.18)/(loadout.steer??1),1,tuned440?1.23:1.18):1)*(1+(braking38&&s.braking?Math.max(.60*s.brakeAmount,brakeGain38*(.72+s.brakeAmount*.46)):.60*s.brakeAmount))+.13*s.hit*(input.torque40?.76:1))*dt;
  const movement=s.flight41?stepDrift41(s,dt,{x,rawX:input.rawX41??x,base:nominal,kit:loadout,course:input.curve41,blocked:!!input.stagger41,yawDelta}):null;
  const laneEnabled=Number.isFinite(input.courseYaw445);
  if(laneEnabled){
   const drifting=s.drift41?.mode==='drift', carry=drifting||s.drift41?.mode==='recover';
-  const gear=(loadout?.steer??1)*(input.steerFactor32??1)*(thrustSteer42?1.14:1);
+  const gear=(loadout?.steer??1)*(input.steerFactor32??1)*(thrustSteer42?(tuned440?1.18:1.14):1);
   const contact=.13*s.hit*(input.torque40?.76:1)*.32;
   s.lane445=lanePose445(s.lane445,dt,{courseYaw:input.courseYaw445,x:x*(s.slideDuration43>0?.76:1)*(input.stagger41?.30:1),gear,response:loadout?.response,drift:carry,impact:contact,kph:s.kph});
   s.yaw=s.lane445.yaw;
@@ -211,12 +212,15 @@ export function advance(s, dt, input={}, demo=false, race=false) {
  s.projectiles=s.projectiles.filter(p=>p.t<.38);
  for(const p of s.projectiles)p.t+=dt;
  const heavyTune=!!(input.heavyTune&&loadout?.steady);
- const steerLoss=(loadout?.craftId==='swallow'||loadout?.craftId==='ostrich')&&!s.braking ? x*x*(heavyTune?.085:.13)*(loadout.tailShift?.5:1):0;
+ const steerLoss=(loadout?.craftId==='swallow'||loadout?.craftId==='ostrich')&&!s.braking ? x*x*(heavyTune?.085:.13)*(loadout.tailShift?(tuned440?.30:.5):1):0;
  const atk=race&&!s.braking?clamp(input.attackFactor??1,1,1.06):1;
  const target=Math.min(race?input.ringCap??Infinity:Infinity,nominal*(1-steerLoss)*(1+.02*Math.max(0,-s.velocityPitch)-.25*Math.max(0,s.velocityPitch)*(input.climbFactor32??1))*Math.min(input.draftFactor>1||atk>1?SLIPSTREAM.combinedCap/atk:Infinity,(s.boosting?(loadout?.boostFactor??1.47):1)*(s.dive?1.2:1)*(s.edge>0?1.15:1)*clamp(input.draftFactor??1,1,1.06))*(s.overheat>0?.95:1)*(race?clamp(Number(input.thrustScale)||1,.45,1)*(input.ringMultiplier??1)*atk:1));
  const reducing40=target<s.kph;
+ if(tuned440){
+  s.frameAccelWeight440=!reducing40&&!s.braking&&target-s.kph>5&&(loadout.packId==='pelican'||loadout.packId==='raven'&&loadout.gearMass>loadout.stockGearMass440);
+ }
  const release40=reducing40&&input.cruise40?.62:reducing40&&input.rollEfficiency40&&s.rollDuration>0?.75:1;
- s.kph=s.braking?sm(s.kph,Math.min(s.kph,nominal*brakeFloor38*(race?clamp(Number(input.thrustScale)||1,.45,1):1)),6.0*(identity?.brake??1)*(movement?.loss??1),dt):sm(s.kph,target,(loadout?.accel??1.2)*atk*(input.accelFactor32??1)*(input.draftResponse34??1)*release40,dt);
+ s.kph=s.braking?sm(s.kph,Math.min(s.kph,nominal*brakeFloor38*(race?clamp(Number(input.thrustScale)||1,.45,1):1)),6.0*(identity?.brake??1)*(movement?.loss??1),dt):sm(s.kph,target,(loadout?.accel??1.2)*atk*(tuned440&&!reducing40&&(input.frameForward440??1)>1?Math.max(input.accelFactor32??1,Math.min(1.32,(input.accelFactor32??1)*input.frameForward440)):input.accelFactor32??1)*(input.draftResponse34??1)*release40,dt);
  const speed=s.kph*airDrag43/17.55;
  const h=Math.cos(s.velocityPitch)*speed*dt;
  const previous={x:s.x,y:s.y,z:s.z};
@@ -235,8 +239,8 @@ export function advance(s, dt, input={}, demo=false, race=false) {
  if(s.y>(race?280:145))s.y=race?280:145;
  if(race){
   if(loadout?.steady){
-   s.steadyTime=s.kph+1e-7>=nominal*.8?Math.min(3,(s.steadyTime??0)+dt):0;
-   s.steadyLevel=Math.min(3,Math.floor(s.steadyTime+1e-8));
+   s.steadyTime=s.kph+1e-7>=nominal*(tuned440?.78:.8)?Math.min(tuned440?2.4:3,(s.steadyTime??0)+dt):0;
+   s.steadyLevel=Math.min(3,Math.floor((s.steadyTime+1e-8)/(tuned440?.8:1)));
   }
   return s;
  }

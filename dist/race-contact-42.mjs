@@ -82,8 +82,9 @@ export function contactResponse42(p,q,hit,sign){
  const stability=clamp(1+((k.pilot?.balance??3)-3)*.082+(f.steadyLevel??0)*.067,.78,1.24);
  const guard=k.supportKind==='impactguard'?.76:k.supportKind==='resonance'?.87:1;
  const cask=type(p)==='hornbill'&&front>.54?.80:1;
- const kinetic=(rk.pilotId==='bruno'&&o.boosting&&rivalFront>.4?1.22:1)*(type(q)==='kingfisher'&&(o.dive||o.velocityPitch<-.53)&&rivalFront>.38?1.13:1);
- const brace=(k.pilotId==='bruno'&&f.boosting&&front>.4?.78:1)*(type(p)==='kingfisher'&&(f.dive||f.velocityPitch<-.53)&&front>.39?.83:1);
+ const kinetic=(rk.pilotId==='bruno'&&o.boosting&&rivalFront>.4?1.22:1)*(type(q)==='kingfisher'&&(o.dive||o.velocityPitch<-.53)&&rivalFront>.38?(rk.frame440?1.19:1.13):1);
+ const diveBrace=type(p)==='kingfisher'&&(f.dive||f.velocityPitch<-.53)&&front>.39;
+ const brace=(k.pilotId==='bruno'&&f.boosting&&front>.4?.78:1)*(diveBrace?(k.frame440?.79:.83):1);
  const toward=.60+.40*clamp((front+1)*.50,0,1);
  const receive=momentum*clamp(Math.min(cask,myRam?.70:1)*brace*guard,.52,1);
  const drive=kinetic*(rivalRam?1.16:1), response=receive*drive;
@@ -97,7 +98,7 @@ export function contactResponse42(p,q,hit,sign){
  return {n,grade,wing:hit.wing,part:sign===1?hit.partA:hit.partB,kick:clamp(push*response/stability*(strike?1.28:1),.40,4.60),
   slow:clamp(slow*response*toward/stability,0,grade===1?.019:grade===2?.077:.13),
   pressure,shieldSave,lean:clamp((grade===1?.036:grade===2?.123:.224)*response/stability,.025,.29),
-  severity:grade===1?.18+.17*t:grade===2?.40+.23*t:.74+.26*t,myRam,cask:cask<1,
+  severity:grade===1?.18+.17*t:grade===2?.40+.23*t:.74+.26*t,myRam,cask:cask<1,...(k.frame440?{diveBrace440:diveBrace}:{}),
   drag:grade===1?8:grade===2?5.7:4.4,duration:grade===1?.24:grade===2?.43:.55};
 }
 export function applyContact42(p,res,time,pressureScale=1){

@@ -16,7 +16,7 @@ export function shieldLoad42({state,time,kind,shot,forward,raw,max,reactive,horn
  if(auto&&time>=state.deflectReady&&time>=state.deflectUntil){
   state.deflectReady=time+15;state.deflectUntil=time+2;started=true;
  }
- const passive=auto&&time<state.deflectUntil?.30:0,cask=front&&kind==='main'&&hornbill?.10:0;
+ const passive=auto&&time<state.deflectUntil?.30:0,cask=front&&kind==='main'&&hornbill?(typeof hornbill==='number'?hornbill:.10):0;
  const base=raw*(1-passive)*(1-cask);
  const potential=front&&time<state.plateUntil40?base*(kind==='main'?PLATE42.main:PLATE42.sub):0;
  const plate=Math.max(0,Math.min(potential,state.plateLeft42??0,base-raw*(1-PLATE42.cap)));

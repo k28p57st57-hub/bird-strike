@@ -1,3 +1,4 @@
+import {makeFrameAbilityFx,makeFrameAbilityHud} from './frame-ability-fx-440.js';
 import {airGesture43} from './air-gesture-43.mjs';
 import {CONTACT_SOUNDS42} from './race-contact-42.mjs';
 import {makeLuminaScenery} from './lumina-scenery.js?v=390';
@@ -18,7 +19,7 @@ import {flightPointers33,subAttempt33} from './flight-input-33.mjs?v=340';
 import {makeFlightBed34} from './flight-sound-34.mjs';
 import {rearHold31} from './rear-look-31.mjs?v=340';
 import {normalizeKitSave,makeKit} from './kit-save-26.mjs?v=340';
-import {getLoadout,PRODUCTION_BALANCE33,PRODUCTION_BALANCE40} from './loadouts-25.mjs?v=430';
+import {getLoadout,PRODUCTION_BALANCE33,PRODUCTION_BALANCE440} from './loadouts-25.mjs?v=430';
 import * as garageUI32 from './garage-25.js?v=430';
 const {PILOT_LOOKS,FRAME_LOOKS,mountKitEditor34}=garageUI32;
 import {ASSIST_LABELS,GESTURE,normalizeAssist,nextAssist} from './flight-controls.mjs?v=340';
@@ -32,7 +33,7 @@ import {Canvas3D} from './soft3d.js?v=430';
 import {createRace,advanceRace,commandRace,raceResult,makeTournamentRoster40} from './race-engine.mjs?v=430';
 import {careerUI40} from './career-ui-40.js?v=430';
 import {GP40,first40,profileStore40,usable40,begin40,reserve40,freePrize40,settle40,nextLeg40,buy40} from './championship-40.mjs';
-const kitBalance40=PRODUCTION_BALANCE40;
+const kitBalance40=PRODUCTION_BALANCE440;
 import {makeCombatHud} from './combat-hud.js?v=430';
 import {makeRaceHud} from './race-hud.js?v=430';
 import {makeRaceView} from './race-view.js?v=430';
@@ -118,6 +119,7 @@ function init(r){
  const pos=new T.Vector3(), center=new T.Vector3(0,1.01,0), desiredCenter=new T.Vector3(), garageFog=new T.Fog(0xadd7e5,15,74);
  scene.background=new T.Color(0xa9d5e4);scene.fog=garageFog;
  const flight=makeFlight({scene,camera,rig,getKit:()=>getLoadout(cfg.pilotId,cfg.packId,cfg.gear),ghostFactory:i=>makeGhost([0xab534a,0x4e83ab,0x7c953c,0xbb823d,0x9a6cbe,0x3d928b,0xd34d3b][i]),onStatus:reflect});
+ const frameFx440=makeFrameAbilityFx(T,scene), frameHud440=makeFrameAbilityHud($('frameAbility440'),{soundEnabled:()=>cfg.sound,getAudio:()=>audio});
  const raceHud=makeRaceHud({sound,renderInfo:()=>r.info.render,onFinish:()=>{release();raceResultEntered=true;finishClock=clock;rig.setExpression?.(race?.pilots[0]?.rank===1?'win':'loss');}});
  const combatHud=makeCombatHud({sound});
  raceHud.setRankPinned?.(cfg.rankPinned===true);
@@ -227,6 +229,7 @@ function init(r){
   raceView??=makeRaceView({scene,camera,rig,ghostFactory:makeGhost,cameraObstacle:(...args)=>raceScenery?.obstacle?.(...args)});
   applyKit(false,k);
   race=createRace({courseId,seed:gp?.seed??1+(raceSeed++%11),pilotId:k.pilotId,packId:k.packId,gear:k.gear,roster40:gp?.roster,laps:gp?GP40.laps:2,count,mixed:true,config:{stage43:true,stage42:true,aim432:standard&&!training,lane445:!training,chase437:!training,shopRacers42:!gp&&!training,tournament40:!!gp,combat25:true,combat32:true,race26:true,race32:true,race33:standard&&!training,race34:!training,combat35:!training,race36:!training,combat36:!training,identity36:!training,maneuver38:true,flight41:true,start41:!training,start39:!training,cpu34:'racecraft',wake34:1.5,practice26:training,attackBoost31:standard&&!training?'tuned':'off',balance31:training?PRODUCTION_BALANCE33:kitBalance40},assist:cfg.assistMode,combat:combatMode,items:true,obstacles:(...args)=>raceScenery?.obstacle?.(...args),mount:cfg.side});raceScenery=raceScenes.get(courseId);if(!raceScenery){raceScenery=courseId==='quarry'?makeQuarryScenery({scene,course:race.course}):courseId==='lumina'?makeLuminaScenery({scene,course:race.course}):courseId==='storm'?makeStormScenery({scene,course:race.course}):courseId==='mirrorLake441'?makeLakeScenery441({scene,course:race.course}):courseId==='verdant'?makeVerdantScenery({scene,course:race.course}):makeRaceScenery({scene});raceScenes.set(courseId,raceScenery);}
+  frameFx440.reset();frameHud440.reset();
   go41=cue41=null;boostReady41=null;boostFlash41=-1;
   if(training){race.pilots.length=4;race.practice=true;}fly.dataset.field=String(race.pilots.length);raceWasBoosting=false;raceScenery.enter();raceView.enter();racePosition??=makeRacePosition({scene});racePosition.setActive(true);raceHud.reset(cfg.assistMode,combatMode,race.course,courseId);combatHud.reset(combatMode,race.pilots[0].combat?.maxLoad);resetView();
   $('boostButton').setAttribute('aria-pressed','false');setVisible($('modeBadge'),false);unlock();resize();
@@ -277,7 +280,7 @@ function init(r){
  }
  function toScene(go){
   if(inFlight===go)return;
-  if(racing){delete $('pad').dataset.roll38;$('pad').setAttribute('aria-label','操縦パッド');delete brakeBtn.dataset.brake38;raceScenery.exit();raceView.exit();racePosition?.setActive(false);raceHud.hide();fly.classList.remove('racing','combat');combatHud.hide();racing=combatMode=false;race=null;ticket40=null;delete fly.dataset.gpdone;fly.inert=false;}
+  if(racing){frameFx440.reset();frameHud440.reset();delete $('pad').dataset.roll38;$('pad').setAttribute('aria-label','操縦パッド');delete brakeBtn.dataset.brake38;raceScenery.exit();raceView.exit();racePosition?.setActive(false);raceHud.hide();fly.classList.remove('racing','combat');combatHud.hide();racing=combatMode=false;race=null;ticket40=null;delete fly.dataset.gpdone;fly.inert=false;}
   release();pointers.clear();closeSheet();inFlight=go;
   garage.hidden=go;fly.hidden=!go;app.dataset.mode=go?'flight':'garage';
   garageGroup.visible=!go;resetView();
@@ -785,6 +788,9 @@ function init(r){
      race.resultVisual=raceResultEntered?{age:Math.max(0,clock-finishClock),right:!portrait}:null;
      const render34=budget34.active?'light':cfg.quality;
      const v=raceView.tick(dt,race,ev,{quality:render34,soft:r.isSoft,rearHeld:rearHold.active});
+     const abilityPilot440=race.phase==='race'&&!race.playerDone&&pilot.started&&pilot.finishTime==null&&!pilot.combat?.ejectUntil?pilot:null;
+     frameFx440.tick(dt,abilityPilot440,rig,{quality:r.isSoft?'light':render34,hidden:rearHold.active});
+     frameHud440.tick(abilityPilot440,dt,{quiet:ev.some(e=>(e.pilot===0||e.target===0)&&['eject','stagger','weather-pulse39','weather-shutter40'].includes(e.type))});
      raceScenery.tick({pilot,s:projection?.s??0,edge:pilot.recovery.mode==='edge'||pilot.recovery.mode==='outside',boundarySide:pilot.recovery.side,gateIndex:pilot.checkpoint,route:pilot.route,routeLock:pilot.routeLock,recovery:pilot.recovery,lap:pilot.lap,items:race.items,phase:race.phase,elapsed:race.elapsed,camera,body:rig.root.position,clock,quality:render34,soft:r.isSoft,events:ev});
      const boosted=!!pilot.flight.boosting;
      if(ev.some(e=>e.pilot===0&&e.type==='start-dash39'))sound('dash39');
@@ -809,7 +815,7 @@ function init(r){
      if(boosted&&!raceWasBoosting)sound('boost');
      raceWasBoosting=boosted;
      if(ev.some(e=>e.pilot===0&&e.type==='perfect-line'))sound('perfect-line');else if(ev.some(e=>e.pilot===0&&e.type==='checkpoint'))sound(race.course.COURSE_ID==='mirrorLake441'&&ev.some(e=>e.pilot===0&&e.type==='checkpoint'&&e.checkpoint===2)?'lake-echo441':'gate');
-     else if(ev.some(e=>e.pilot===0&&e.type==='ability32'&&['encore','hoverstep','waterskim','fallline','hyenapass'].includes(e.ability)))sound('tap');
+     else if(ev.some(e=>e.pilot===0&&e.type==='ability32'&&(['encore','waterskim','fallline','hyenapass'].includes(e.ability)||e.ability==='hoverstep'&&!pilot.frameAbility440)))sound('tap');
      const space=rearHold.active||pilot.combat?.ejectUntil>race.elapsed||race.phase!=='race'?null:racePosition.tick({pilot,course:race.course,items:race.items,elapsed:race.elapsed,camera,viewport:{width:W,height:H},body:rig.root.position,quiet:true});
      if(!space)racePosition.tick();
      if(!ticket40?.gp||!race.playerDone){raceHud.draw(race,v,clock,ms,space,ev);combatHud.update(race,v,ev,clock);}

@@ -1,6 +1,6 @@
 import {boostMin41} from './flight-maneuvers-41.mjs';
 import {mainSpec39} from './balance-39.mjs';
-import {GEAR, getLoadout, PRODUCTION_BALANCE40} from './loadouts-25.mjs';
+import {GEAR, getLoadout, PRODUCTION_BALANCE440 as PRODUCTION_BALANCE40} from './loadouts-25.mjs';
 import {SUB32, subCooldown32} from './combat-spec-32.mjs';
 import {HAZARD36} from './race-hazards-36.mjs';
 import {ARCADE_HEAT} from './flight-core.mjs';
@@ -28,7 +28,7 @@ export function fittedStats33(h){
 }
 export function frameBaseStats33(h){
  const c=h.craft;
- return [f('通常最高速',h.baseSpeed??c.speed,'km/h'),f('推力',c.thrust,'N'),f('旋回指標',c.mobility),f('耐久上限',c.toughness),
+ return [f('通常最高速',h.baseSpeed??c.speed,'km/h'),f('推力',h.baseThrust440??c.thrust,'N'),f('旋回指標',c.mobility),f('耐久上限',h.toughness),
   f('積載上限',c.payload,'kg'),f('ブースト容量',h.baseBoostSeconds??c.boost,'秒'),f('点火に必要な残量',Math.round(boostMin41(h.packId)*100),'%')];
 }
 const subConditions={

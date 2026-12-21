@@ -1,19 +1,14 @@
-# BIRD STRIKE 4.3.9
+# BIRD STRIKE 4.3.10
 
 Live game: https://bird-strike.rightwood1.chatgpt.site/
 
-This visual-only update uses the published 4.3.8 build as its baseline.
-It refreshes six airframes and 24 compatible parts. Mechanics, prices,
-catalogue IDs, controls, camera, tracks, and saved data are unchanged.
+The latest published 4.3.9 build was used as the baseline. This release revisits the ability balance and feedback of the 30 existing airframes. It does not add any content or change model geometry, camera, controls, courses, ownership, or save identifiers.
 
-## Build
+## Build and test
 
-Run `node tools/build-art439.mjs` from the repository root. Serve `dist/`.
-The `dist/_workshop439/` tree is a generated browser-cache namespace.
-The editable modules live directly in `dist/`.
+Run `node tools/build-frame440.mjs` from the repository root and serve `dist/`.
+The `dist/_frame440/` tree is generated so existing browser caches retain their old resources; edit the files directly under `dist/`, not the generated copies.
+Run `node --test frame-ability-440-test.mjs frame-ability-fx-440-test.mjs` for ability and presentation fixtures.
+The production settings opt in via `PRODUCTION_BALANCE440`. Legacy callers that need a version-matched baseline can use `PRODUCTION_BALANCE40`.
 
-See `art-439-test.mjs` for the model, compatibility, and race checks.
-For the optional old/new module and anchor checks, set `BIRD_ART438_BASE`
-to a checkout of the previously published 4.3.8 baseline.
-
-To avoid spoilers, no model names, details, or preview images are listed here.
+Individual tuning values and FX details are omitted here to preserve discovery in play.
