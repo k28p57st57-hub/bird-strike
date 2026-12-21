@@ -19,7 +19,7 @@ export const PILOT_LOOKS=Object.freeze(Object.fromEntries(Object.entries(PILOTS)
  ...(PILOT_LOOKS31[id]??{name:p.name,role:p.role??'',tag:p.callSign??id.toUpperCase(),story:p.tagline??'',skill:p.ability,skillText:p.action,color:p.color??'#426579'}),
  number:p.number??i+1,familyFrame:p.familyFrame??['falcon','swallow','ostrich'][i]
 }])));
-const MAKER_COLORS={AERON:'#41688d',BULWARK:'#89632f',VEXEL:'#a4443c',NOX:'#623e77'};
+const MAKER_COLORS={AERON:'#41688d',BULWARK:'#89632f',VEXEL:'#a4443c',NOX:'#623e77',CORVIDAE:'#4c4674','PLUMÉRIA':'#a44a75',PALEOWING:'#8d754d','大学共同工房':'#55766c',AVELUCE:'#94835c'};
 const makers=['AERON','AERON','BULWARK'];
 const codes=['AR-01','AR-07','BW-08'];
 export const FRAME_LOOKS=Object.freeze(Object.fromEntries(Object.entries(CRAFT).map(([id,f],i)=>[id,{

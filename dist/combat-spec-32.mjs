@@ -2,6 +2,12 @@ import {PLATE42} from './shield-42.mjs';
 // Bayfront fictional competitive paint-and-load scoring. Distances use game units.
 const m=(name,range,damage,interval,heatPerShot,stagger,speed,arc,more={})=>Object.freeze({name,range,damage,interval,heatPerShot,stagger,speed,arc,shots:1,cooldown:2.5,...more});
 export const MAIN32=Object.freeze({
+ corvus:m('コルヴス',39,15,.19,.048,1.05,91,.39),
+ blossom:m('ブロッサム',31,10,.135,.041,.72,82,.43),
+ diadem:m('ディアデム',35,57,.58,.158,3.4,85,.38,{shots:3,spread:.075}),
+ stratum:m('ストラタム',37,36,.44,.105,2.0,89,.38),
+ weaver:m('ウィーバー',36,12,.68,.126,.84,88,.4,{shots:4,delays:[0,.08,.16,.24]}),
+ silk:m('シルク',48,25,.66,.168,1.45,113,.35,{shots:2,delays:[0,.065]}),
  doublet:m('ダブレット',42,23,.63,.095,1.45,103,.386,{shots:2,delays:[0,.09],paired441:true}),
  stitch:m('ステッチ',28,10,.121,.024,.65,82,.44,{alternating:true,cross441:12}),
  breaker:m('ブレーカー',17,51,.72,.143,4.2,65,.48,{cooldown:2.6,radiusX:1.8}),
@@ -22,6 +28,12 @@ export const MAIN32=Object.freeze({
 });
 const s=(name,range,damage,cool,behavior,more={})=>Object.freeze({name,range,damage,cool,behavior,stagger:0,shots:1,...more});
 export const SUB32=Object.freeze({
+ omen:s('オーメン',43,96,12.2,'hunter',{stagger:2.4,follow:.70}),
+ petalshot:s('ペタルショット',24,49,7,'hunter',{stagger:1.1,follow:.59}),
+ courtier:s('クルティエ',35,37,11.5,'courtier438',{stagger:1.35,shots:2}),
+ fossil:s('フォッシル',27,88,11.2,'hunter',{stagger:2.3,follow:.88,duration:1.45}),
+ shuttle:s('シャトル',28,52,7.8,'bolt',{stagger:1.4}),
+ pearl:s('パール',40,72,13,'hunter',{stagger:2,follow:.95}),
  crownpod:s('クラウン',40,70,11.5,'crown441',{stagger:2.1}),
  sidecar:s('サイドカー',31,76,9.8,'sidecar441',{stagger:1.6}),
  keel:s('キール',0,0,11,'keel441',{effect:1.45}),

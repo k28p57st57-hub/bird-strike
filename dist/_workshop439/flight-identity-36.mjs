@@ -3,6 +3,8 @@ const frame=(bank,lean,wing,brake,settle)=>Object.freeze({bank,lean,wing,brake,s
 const engine=(pitch,body,pulse,power)=>Object.freeze({pitch,body,pulse,power});
 const zero=frame(1,0,1,1,1);
 export const FRAMES36=Object.freeze({
+ raven:frame(.97,.9,.96,1.02,1.04),rosefinch:frame(1.18,1.25,1.22,.92,1.13),victoria:frame(.87,.62,.94,1.05,1.01),
+ archaeopteryx:frame(.91,-.65,1.05,1.02,.97),sociable:frame(1.04,.48,1.11,.98,1.07),ribbontail:frame(1.10,1.65,1.18,.98,1.10),
  gyr:frame(.94,.8,.91,1.03,.99),avocet:frame(1.15,1.12,1.26,.93,1.17),gannet:frame(.81,-1.33,.78,1.11,.93),
  peacock:frame(1.09,1.26,1.31,.98,1.08),crane:frame(.86,1.45,.87,.96,1.17),shrike:frame(1.20,.78,1.16,.93,1.13),
  hornbill:frame(.74,-1.92,.78,1.16,.94),frigate:frame(.88,2.25,.96,1.02,.97),
@@ -12,6 +14,8 @@ export const FRAMES36=Object.freeze({
  swift:frame(.91,2.8,.92,.94,1.01),woodpecker:frame(.96,.4,1,1.09,.99),owl:frame(.91,-.2,.86,.89,1.10)
 });
 export const ENGINES36=Object.freeze({
+ sapiens:engine(.94,1.09,.95,1.12),nectar:engine(1.08,.79,.80,.92),arabesque:engine(1.01,.94,1.06,1.05),
+ amber:engine(.90,1.03,.72,.98),campus:engine(1.03,.91,.99,.95),velvet:engine(.89,.87,.93,1.13),
  longtail:engine(.95,.93,.81,1.07),pivot:engine(1.19,.83,1.28,1.01),tugboat:engine(.85,1.12,.92,1.14),
  iris:engine(1.04,.86,1.15,.96),trim:engine(.87,.85,.77,.96),widevane:engine(1.13,.96,1.02,.98),
  torquevane:engine(.9,1.19,.94,1.05),ramair:engine(.96,1.12,1.15,1.03),
@@ -66,6 +70,15 @@ export function cueStates36(r,p){
  if(pilot==='rocca')add(mode('trigger','トリガーハッピー',t-(s.ventAt32??-Infinity)+5<.4&&s.ventAt32>t,s.streak32>=6&&!(s.ventAt32>t)));
  if(pilot==='noel')add(mode('blind','ブラインドスポット',t-(s.sneakAgain32??-Infinity)+5<.4&&s.sneakAgain32>t,s.sneak32?.ready>t));
 
+ if(frame==='raven')add(active('adapt438','アダプティブフレーム',l.gearMass>32));
+ if(frame==='rosefinch'||frame==='archaeopteryx'||frame==='ribbontail')add(active('frame438',l.craft.system,a.frameUntil438>t&&!f.braking));
+ if(frame==='victoria')add(active('guard438','グレイスガード',!f.boosting&&s.damage?.until>t&&s.damage?.kind==='sub'));
+ if(frame==='sociable')add(active('colony438','コロニーリンク',!f.fire&&f.heat>0&&r.pilots.filter(q=>q!==p&&!q.combat?.ejectUntil&&q.finishTime==null&&Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<15).length>=2));
+ if(eng==='sapiens')add(active('engine438','リカバリードライブ',a.engineUntil438>t&&!f.braking));
+ if(eng==='arabesque')add(active('mid438','アラベスク',f.kph>=l.speed*.55&&f.kph<l.speed*.8));
+ if(eng==='amber')add(active('burn438','アンバー',f.boosting&&a.engineBurn438>=2));
+ if(support==='sylphide'||support==='satin')add(active('cool438',support==='sylphide'?'シルフィード':'サテン',a.supportUntil438>t&&!f.fire&&f.heat>0));
+ if(support==='vertebra')add(active('vert438','ヴァーテブラ',Math.abs(f.velocityPitch??0)>.35&&!f.fire&&f.heat>0));
  if(frame==='gyr')add(mode('wing441','整流翼',a.foldUntil441>t,a.foldArmed441));
  if(frame==='avocet')add(active('yaw441','片翼旋回',a.pivotTurn441>t));
  if(frame==='gannet')add(mode('wake441','ウェイクダクト',(p.slipstream?.release441??-Infinity)+.8>t,p.slipstream?.seconds>.8));

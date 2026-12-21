@@ -129,6 +129,47 @@ export function flightEffects32(r,p,c,dt){
  if(l.supportKind==='sealduct'&&boosting)boostCost*=1.05;
  if(c.brake&&l.supportKind==='turnbrace')steer*=1.10;
  if(p.combat?.anchorUntil40>t)steer*=.88;
+ // Expansion effects, isolated to new equipment IDs.
+ if(f==='rosefinch'){
+  const sliding=s.slideDuration43>0;
+  if(a.slide438&&!sliding&&healthy&&t>=(a.frameReady438??0)){a.frameUntil438=t+.65;a.frameReady438=t+4;}
+  a.slide438=sliding;if(healthy&&a.frameUntil438>t)accel*=1.12;
+ }
+ if(f==='archaeopteryx'){
+  if(boosting&&!a.preBoost438&&(a.quiet438??0)>=3)a.frameUntil438=t+.8;
+  a.quiet438=boosting?0:(a.quiet438??0)+dt;a.preBoost438=boosting;
+  if(boosting&&a.frameUntil438>t)boostCost*=.86;
+ }
+ if(f==='ribbontail'){
+  const turning=Math.abs(c.x??0)>.58&&healthy;
+  if(!turning&&Math.abs(c.x??0)<.2&&healthy&&(a.turn438??0)>=.6&&t>=(a.frameReady438??0)){a.frameUntil438=t+.5;a.frameReady438=t+5;}
+  a.turn438=turning?(a.turn438??0)+dt:0;
+  if(healthy&&a.frameUntil438>t)accel*=1.10;
+ }
+ if(e==='sapiens'){
+  const hit=p.combat?.hitAt??-Infinity;
+  if(hit!==a.lastHit438&&Number.isFinite(hit)&&['main','sub','contact','pulse','mine'].includes(p.combat?.impactKind)&&t-hit<.2&&t>=(a.engineReady438??0)){
+   a.engineUntil438=t+3;a.engineReady438=t+6;
+  }
+  a.lastHit438=hit;
+  if(!c.brake&&a.engineUntil438>t)accel*=1.20;
+ }
+ if(e==='arabesque'&&s.kph>=l.speed*.55&&s.kph<l.speed*.80)accel*=1.11;
+ if(e==='amber'){
+  a.engineBurn438=boosting?(a.engineBurn438??0)+dt:0;
+  if(a.engineBurn438>=2)boostCost*=.92;
+ }
+ if(e==='campus')accel*=boosting?.96:1.04;
+ if(l.supportKind==='sylphide'){
+  const rolling=s.rollDuration>0;
+  if(a.supportRoll438&&!rolling&&healthy)a.supportUntil438=t+1;
+  a.supportRoll438=rolling;
+ }
+ if(l.supportKind==='satin'){
+  if(a.supportBoost438&&!boosting&&healthy)a.supportUntil438=t+1;
+  if(boosting)a.supportUntil438=0;
+  a.supportBoost438=boosting;
+ }
  if(e==='grim')accel*=s.kph>=l.speed*.8?1.15:.95;
  if(e==='spark'&&s.kph<l.speed*.6)accel*=1.18;
  if(e==='cruiser'){boostCost*=.88;if(s.kph<l.speed)accel*=.95;}

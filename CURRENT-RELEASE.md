@@ -1,9 +1,19 @@
-# BIRD STRIKE 4.3.7
+# BIRD STRIKE 4.3.9
 
-Public game: https://bird-strike.rightwood1.chatgpt.site/
+Live game: https://bird-strike.rightwood1.chatgpt.site/
 
-Stage 1 chase support only: the regular boost tank drains more slowly for separated trailing racers. Position caps are 0, 0, 2, 4, 6, 8, 10 and 12 percent. Both gaps are measured by checkpoint-validated race progress. No new speed, replenishment, wake range, ejection aid, controls or UI.
+This visual-only update uses the published 4.3.8 build as its baseline.
+It refreshes six airframes and 24 compatible parts. Mechanics, prices,
+catalogue IDs, controls, camera, tracks, and saved data are unchanged.
 
-Previous public baseline: 87dcc6129d1bc6bfbfedc2910e0723ca5dbe2048.
+## Build
 
-Serve dist/ as a static website. To regenerate the versioned assets, run node tools/build-restore43.mjs .
+Run `node tools/build-art439.mjs` from the repository root. Serve `dist/`.
+The `dist/_workshop439/` tree is a generated browser-cache namespace.
+The editable modules live directly in `dist/`.
+
+See `art-439-test.mjs` for the model, compatibility, and race checks.
+For the optional old/new module and anchor checks, set `BIRD_ART438_BASE`
+to a checkout of the previously published 4.3.8 baseline.
+
+To avoid spoilers, no model names, details, or preview images are listed here.

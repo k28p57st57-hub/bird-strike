@@ -13,6 +13,7 @@ const gear=p=>p.loadout??{};
 // ellipse is tucked into each outer chord with a narrow tolerance for bank,
 // wings moving under the pilot, and 60 Hz collision sampling.
 const WING={
+ raven:[.81,.32,.19],rosefinch:[.66,.28,.15],victoria:[.83,.32,.20],archaeopteryx:[.88,.32,.16],sociable:[.68,.31,.18],ribbontail:[.83,.37,.15],
  falcon:[1.025,.34,.28],swallow:[1.027,.42,.24],ostrich:[.69,.34,.21],
  vulture:[.66,.34,.19],hummingbird:[.54,.26,.16],albatross:[1.298,.23,.23],
  pelican:[.71,.33,.18],eagle:[.908,.46,.24],kingfisher:[.53,.31,.17],

@@ -566,6 +566,8 @@ function load(r,p,n,source,time,kind,shot){
   if(key==='squall')n*=1-.38*clamp((d40-21)/21,0,1);
  }
  }
+ if(settings(p).craftId==='victoria'&&kind==='sub'&&!p.flight.boosting&&!shot?.splash40)n*=.92;
+ if(settings(p).supportKind==='filigree'&&kind==='main'&&time-(s.hitAt??-Infinity)>=2.5)n*=.82;
  if(shot?.splash40&&settings(p).supportKind==='lamella'){n*=.85;s.lamella40=time+.5;}
  if(shot?.anchor40)s.anchorUntil40=Math.max(s.anchorUntil40??0,time+.6);
  s.load=Math.min(upper,s.load+n);s.hitAt=time;s.impactUntil=time+(feel&&feel.response>=1.3?.205:.16);s.impactKind=kind;s.impactFeel36=feel?.response??(shot?.contact36?.90:1);
@@ -869,7 +871,7 @@ export function updateCombat(r,prev,controls,finishFractions,respawn){
    const adjust=(rear?(age<.43?3.85:.94):shot.follow??(legacy?.68:close?.40:v25?.82:ARCADE_SUB.courseAdjust))*(obscure?.16:1);
    const limit=rear?1.74:legacy?.53:ARCADE_SUB.courseLimit;
    if(age>(rear?.032:cue))shot.dir=turn(shot.original,turn(shot.dir,unit(v(decoy??foe,before)),adjust*D),limit);
-   const stride=(rear?(age<cue?13:48):age<cue?(legacy?8:ARCADE_SUB.glide):(legacy?54:ARCADE_SUB.run))*D;
+   const stride=(shot.fossil438?.83:1)*(rear?(age<cue?13:48):age<cue?(legacy?8:ARCADE_SUB.glide):(legacy?54:ARCADE_SUB.run))*D;
    next={x:before.x+shot.dir.x*stride,y:before.y+shot.dir.y*stride,z:before.z+shot.dir.z*stride};
    if(simulated43&&!decoy){
     const g=shot.slideGhost43,gBefore=g.point;
@@ -897,7 +899,7 @@ export function updateCombat(r,prev,controls,finishFractions,respawn){
    for(const p of r.pilots){
     if(p===owner||shot.impacted?.has(p.id)||!eligible(p,t)||liveCombat34(r)&&(!sameVirtualLane34(owner,p)||r.config.combat35&&owner.lap!==p.lap))continue;
     const rolling=!r.config.stage43&&!r.config.maneuver38&&evade35(r)&&p.flight.rollDuration>0;
-    const body=shot.hitRadius??R;
+    const body=shot.target!==p.id&&shot.corvus438?R:shot.hitRadius??R;
     const radius=rolling?body*(1-.16*Math.abs(Math.sin(p.flight.roll??0))):body;
     const narrow40=(xyz,tgt=p)=>{const x=xyz.x-tgt.x,z=xyz.z-tgt.z,rx=Math.cos(owner.yaw),rz=Math.sin(owner.yaw),d=(x*rx+z*rz)*(1-radius/shot.radiusX);return {...xyz,x:xyz.x-d*rx,z:xyz.z-d*rz};};
     const h=shot.radiusX?range(narrow40(before),narrow40(next),narrow40(prev[p.id]),p,radius):range(before,next,prev[p.id],p,radius);
@@ -1005,7 +1007,7 @@ function targets32(r,p,max,minAim=.72){
 function subTargets32(r,p,part){
  if(part.behavior==='side')return r.pilots.filter(q=>q!==p&&eligible(q,r.elapsed)&&q.lap===p.lap&&sameVirtualLane34(p,q)&&atlas(p,q)<part.range&&Math.abs(dot(fwd(p),unit(v(q,p))))<.55&&!seen(r.combat,p,q)).sort((a,b)=>atlas(a,p)-atlas(b,p));
  const options=targets32(r,p,part.range,part.behavior==='splash'?.68:.79).filter(q=>!q.combat.stealth32||atlas(q,p)<=13);
- return options.sort((a,b)=>part.behavior==='hunter'?
+ return options.sort((a,b)=>part.behavior==='hunter'&&part.follow==null?
      b.combat.load/toughness(b)-a.combat.load/toughness(a)||atlas(a,p)-atlas(b,p):atlas(a,p)-atlas(b,p));
 }
 function subReady32(r,p,part){
@@ -1016,12 +1018,17 @@ function subReady32(r,p,part){
  }
 }
 function resetSystems32(p,t){
- const s=p.combat;Object.assign(s,{mainAt32:t,lastRelease32:-Infinity,lastAttack32:t,resumedAt32:t,holdStart32:undefined,lastVolley32:undefined,streak32:0,drumming32:null,sneak32:null,stealth32:false,smokeUntil32:0,ramUntil32:0,detect32:null,buildLock32:null,mainVisible32:-Infinity,reloadDone32:0,plateUntil40:0,anchorUntil40:0,relayId40:null,relayAt40:-Infinity});
+ const s=p.combat;s.track438=null;s.trackSince438=t;Object.assign(s,{mainAt32:t,lastRelease32:-Infinity,lastAttack32:t,resumedAt32:t,holdStart32:undefined,lastVolley32:undefined,streak32:0,drumming32:null,sneak32:null,stealth32:false,smokeUntil32:0,ramUntil32:0,detect32:null,buildLock32:null,mainVisible32:-Infinity,reloadDone32:0,plateUntil40:0,anchorUntil40:0,relayId40:null,relayAt40:-Infinity});
 }
 function coolingRate32(r,p){
  let more=0;
  if(p.loadout?.pilotId==='victor'&&targets32(r,p,weapon(p).range).length>=2)more+=.25;
  if(p.loadout?.supportKind==='altimeter'&&p.projection?.halfH>0&&p.projection.vertical>=p.projection.halfH/3)more+=.15;
+ if(p.loadout?.craftId==='sociable'&&r.pilots.filter(q=>q!==p&&eligible(q,r.elapsed)&&atlas(q,p)<15).length>=2)more+=.14;
+ const k=p.loadout?.supportKind;
+ if(k==='sylphide'&&p.abilities32?.supportUntil438>r.elapsed)more+=.18;
+ if(k==='satin'&&p.abilities32?.supportUntil438>r.elapsed&&!p.flight.boosting)more+=.20;
+ if(k==='vertebra'&&Math.abs(p.flight.velocityPitch??0)>.35)more+=.17;
  return Math.min(.35,more);
 }
 function coolOld32(r,p,control,entered=false){
@@ -1046,6 +1053,9 @@ function stepMain32(r,p,control){
  const pressed=!!control?.fire&&t>=(s.rearmAfter??0);
  if(!pressed){if(s.wasFire32)s.lastRelease32=t;s.holdStart32=undefined;s.weaponStage36=0;}
  else if(!s.wasFire32)s.holdStart32=t;
+ if(s.mainKind==='corvus'){
+  if(!pressed||s.target==null||s.target!==s.track438){s.track438=s.target;s.trackSince438=t;}
+ }
  const changed=s.wasFire32!==pressed;s.wasFire32=pressed;f.fire=pressed&&f.overheat<=0;
  if(f.overheat>0){f.overheat=Math.max(0,f.overheat-D);if(f.overheat===0)f.heat=.32;f.fire=false;return;}
  if(!pressed){if(t-(s.lastVolley32??-Infinity)>.3)f.heat=Math.max(0,f.heat-D*.35*(1+coolingRate32(r,p)));return;}
@@ -1056,18 +1066,19 @@ function stepMain32(r,p,control){
  const charge=m.chargePause&&(!Number.isFinite(s.lastVolley32)||changed&&t-s.lastRelease32>=m.chargePause);
  const sequence=(s.sequence32??0)+1;s.sequence32=sequence;
  let n=charge?m.chargedDamage:m.damage, points=charge?m.chargedStagger:m.stagger;
+ if(s.mainKind==='stratum'&&sequence%2===0){n*=.68;points*=.75;}
  if(s.sneak32?.ready>t&&s.sneak32.target===s.target){points+=2;s.sneak32=null;s.sneakAgain32=t+5;}
  const inter=r.config.stage42&&settings(p).packId==='bee-eater'?seekIntercept42(r,p):null;
  const volley=r.combat.next++, spread=m.spread??0, mCount=Math.max(1,m.shots);
  for(let i=0;i<mCount;i++){
   const x=mCount>1?(i/(mCount-1)-.5)*spread:0;
   fire(r,p,'main',inter&&i===0?null:s.target,volley,m.delays?.[i]??0,{interceptShot42:inter&&i===0?copy(inter):null,interceptId42:inter&&i===0?inter.id:null,charged36:!!charge,
-   damage:m.spread?n/mCount:n,points:m.spread?points/mCount:points,bulletSpeed:m.speed,spread:x,lift:m.spread?(i%2?-.023:.026):0,launchSeq32:sequence,converge:m.converge??m.cross441,radiusX:m.radiusX,hitRadius:m.hitRadius,side32:m.paired441?(i?.47:-.47):m.cross441?(sequence%2?.69:-.69):m.converge?(i?1.52:-1.52):m.alternating?(sequence%2?.13:-.13):0,height32:s.mainKind==='talon'?(i?-.12:.12):0,impacted:m.pierce?new Set():null
+   damage:m.spread?n/mCount:n,points:m.spread?points/mCount:points,bulletSpeed:m.speed,spread:x,lift:m.spread?(i%2?-.023:.026):0,launchSeq32:sequence,converge:m.converge??m.cross441,radiusX:m.radiusX,corvus438:s.mainKind==='corvus',hitRadius:s.mainKind==='corvus'&&s.target!=null&&t-(s.trackSince438??t)>=1?R*1.10:m.hitRadius,side32:m.paired441?(i?.47:-.47):m.cross441?(sequence%2?.69:-.69):m.converge?(i?1.52:-1.52):m.alternating?(sequence%2?.13:-.13):0,height32:s.mainKind==='talon'?(i?-.12:.12):0,impacted:m.pierce?new Set():null
   });
  }
  s.lastVolley32=t;
  if(feel36(r))s.weaponStage36=s.mainKind==='jackhammer'&&hold>.34?Math.min(1,hold/.9):0;
- f.heat=Math.min(1,f.heat+m.heatPerShot*(p.loadout?.supportKind==='heatsink'?.88:p.loadout?.supportKind==='sealduct'&&f.boosting?.85:1));
+ f.heat=Math.min(1,f.heat+m.heatPerShot*(s.mainKind==='blossom'&&Math.abs(control?.x??0)>.45?.88:s.mainKind==='stratum'&&sequence%2===0?.74:1)*(p.loadout?.supportKind==='heatsink'?.88:p.loadout?.supportKind==='sealduct'&&f.boosting?.85:1));
  if(f.heat>=1-1e-8){f.overheat=m.cooldown*(p.loadout?.supportKind==='quickcooler'?.8:1);add(r,p,'overheats');s.overheat=f.overheat;}
 }
 function updateStealth32(r,p){
@@ -1151,10 +1162,14 @@ function startSub32(r,p){
   const point=place(-5);c.zones32.push({...point,id,kind:'keel441',dir,owner:p.id,lap:p.lap,starts:t,until:t+part.effect,affected:new Set()});
   event(r,'sub-zone32',p,{point,id,kind:'keel',time:t});add(r,p,'fired');add(r,p,'subFired');break;
  }
+ case 'courtier438':{
+  const q=draft[0];if(q)for(let i=0;i<2;i++)fire(r,p,'sub',q.id,id,i*.18,{damage:part.damage,points:part.stagger,bolt:true,bulletSpeed:101,duration:.45,side32:i?.18:-.18});
+  break;
+ }
  case 'hunter':case 'swarm':case 'attach':
   draft.slice(0,part.behavior==='swarm'?3:1).forEach((q,i)=>{
    if(!eligible(q,t))return;
-   fire(r,p,'sub',q.id,id,i*.1,{damage:part.damage,points:part.stagger,follow:part.behavior==='hunter'?(q.combat.load/toughness(q)>=.7?1.02:.78):part.behavior==='attach'?.87:.79,attach:part.behavior==='attach'?part:null});
+   fire(r,p,'sub',q.id,id,i*.1,{damage:part.damage,points:part.stagger,follow:part.follow!=null?part.follow*(s.subKind==='omen'&&t-(s.buildSince32??t)>=2?1.25:1):part.behavior==='hunter'?(q.combat.load/toughness(q)>=.7?1.02:.78):part.behavior==='attach'?.87:.79,...(part.duration?{duration:part.duration}:{}),fossil438:s.subKind==='fossil',attach:part.behavior==='attach'?part:null});
   });break;
  }
 }

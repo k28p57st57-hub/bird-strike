@@ -4,6 +4,12 @@ const main=(shape,length,width,beat,kick,flash,impact,tone,glyph='machine')=>
 const sub=(shape,head,smoke,width,impact,tone,glyph='missile')=>
  Object.freeze({shape,head,smoke,width,impact,tone:Object.freeze(tone),glyph});
 export const MAIN_STYLE_35=Object.freeze({
+ corvus:main('cross',4.1,.81,1,.91,.83,.89,[681,246,.073,.048,'triangle'],'needle'),
+ blossom:main('ring',2.9,.68,1,.56,.70,.65,[610,330,.051,.035,'sine']),
+ diadem:main('fan',3.6,1.15,3,1.21,1.05,1.12,[255,94,.108,.064,'triangle']),
+ stratum:main('block',5.0,1.16,2,1.10,1.13,1.18,[219,83,.125,.072,'square']),
+ weaver:main('twin',4.3,.61,4,.71,.77,.80,[459,194,.061,.043,'triangle'],'needle'),
+ silk:main('spear',7.1,.56,2,1.01,.86,1.08,[828,350,.089,.051,'sine'],'needle'),
  doublet:main('twin',5.3,.72,2,.92,1.12,1.01,[740,307,.081,.06,'triangle'],'needle'),
  stitch:main('cross',3.5,.59,2,.60,.72,.68,[570,241,.045,.06,'sine'],'gatling'),
  breaker:main('block',2.9,1.72,1,1.53,1.20,1.43,[178,52,.133,.09,'triangle']),
@@ -26,6 +32,12 @@ export const MAIN_STYLE_35=Object.freeze({
  whisper:main('quiet',2.8,.66,1,.55,.51,.65,[231,111,.048,.024,'sine'],'needle'),
 });
 export const SUB_STYLE_35=Object.freeze({
+ omen:sub('diamond',7.3,.92,.84,1.02,[289,552,.215,.068,'triangle']),
+ petalshot:sub('diamond',4.9,.52,.61,.72,[539,795,.135,.049,'sine']),
+ courtier:sub('spear',5.1,.24,.68,.89,[723,293,.136,.057,'triangle']),
+ fossil:sub('chevron',6.1,.98,1.05,1.10,[154,268,.24,.071,'square']),
+ shuttle:sub('spear',4.4,.25,.66,.79,[834,326,.092,.047,'triangle']),
+ pearl:sub('diamond',6.8,.72,.79,.95,[377,886,.198,.059,'sine']),
  crownpod:sub('diamond',6.69,.83,.76,1.15,[323,166,.181,.07,'triangle']),
  sidecar:sub('spear',4.15,.21,.61,.84,[644,268,.108,.050,'sine']),
  keel:sub('chevron',0,0,1.03,.68,[176,91,.24,.061,'triangle'],'mine'),

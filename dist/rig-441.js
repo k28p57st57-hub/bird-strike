@@ -1,10 +1,26 @@
+import {makeMain438Art,makePart438Art} from './rig-parts-438-art.js';
+import {buildFrame438,stampFrame438Lod} from './rig-frames-438-art.js';
+import {FRAMES438,IDS438} from './catalog-438.mjs';
 import {FRAMES441} from './catalog-441.mjs';
 const skins={
+ raven:[0x20252e,0x111924,0x625697,0x91acff],
+ rosefinch:[0xf4e8e2,0xa14461,0xf096ad,0xffe4c7],
+ victoria:[0x7655a9,0x35254f,0xd3a95c,0xdbcaff],
+ archaeopteryx:[0xb6a183,0x4a4032,0xe8cba1,0x79caba],
+ sociable:[0xc8ae71,0x435c58,0xedd8a4,0xc7e8d5],
+ ribbontail:[0xeee8d2,0x23394b,0xbca46b,0xa5f5ef],
  gyr:[0xe8edeb,0x263544,0xc04537,0x94dafa],
  avocet:[0xe5e9de,0x253832,0x7ca78f,0xa7f5cc],
  gannet:[0xc4ab83,0x36505a,0x697e8b,0xfdca79]
 };
+const mount=(w,z,y,span,eng)=>({top:[0,y+.08,z-.1],rear:[0,.23,z+.14],support:[0,.07,z+.12],engine:eng,span,rackY:.23,armour:[w,y*.7,z]});
 const mounts={
+ raven:mount(.21,.49,.4,.26,.085),
+ rosefinch:mount(.16,.40,.36,.19,.062),
+ victoria:mount(.25,.48,.46,.29,.088),
+ archaeopteryx:mount(.23,.48,.39,.27,.081),
+ sociable:mount(.20,.43,.39,.25,.068),
+ ribbontail:mount(.17,.42,.36,.23,.072),
  gyr:{top:[0,.433,.286],rear:[0,.237,.500],support:[0,.095,.51],engine:.080,span:.27,rackY:.238,armour:[.21,.34,.44]},
  avocet:{top:[0,.365,.246],rear:[0,.236,.408],support:[0,.105,.451],engine:.065,span:.19,rackY:.214,armour:[.16,.25,.37]},
  gannet:{top:[0,.451,.296],rear:[0,.215,.605],support:[0,.033,.562],engine:.105,span:.304,rackY:.238,armour:[.26,.31,.50]}
@@ -15,6 +31,7 @@ const shape=(T,color,metalness=.24)=>new T.MeshStandardMaterial({color,roughness
 const shine=(T,color)=>new T.MeshBasicMaterial({color,toneMapped:false,side:T.DoubleSide});
 export function frame441(root,id,H,{lod=false,mono=false}={}){
  const {T,group,wing,panel,lat,spindle,stamp}=H,S=mounts[id];
+ if(FRAMES438.includes(id))return buildFrame438(root,id,H,S,{lod,mono});
  const [paint,dark,trim,jet]=skins[id],body=shape(T,mono?0x82918f:paint),skin=shape(T,mono?0x485153:dark,.40),mark=shape(T,trim),light=shine(T,jet);
  const N=lod?6:10,b=lod?0:.008,hull=(v,z,d,mat=body)=>panel(root,v,d,mat,0,0,z,b);
  const lid=group(root,...S.top),subShell=group(lid);
@@ -84,18 +101,22 @@ export function frame441(root,id,H,{lod=false,mono=false}={}){
 }
 export function ghost441(parent,id,H){
  const root=H.group(parent,0,.584,0);root.rotation.x=-.225;
+ if(FRAMES438.includes(id)){stampFrame438Lod(root,id,H,mounts[id]);return root;}
  const m=frame441(root,id,H,{lod:true});root.userData.anim441=m.animate;return root;
 }
-export const gearColors441=Object.freeze({doublet:0xe0eaed,crownpod:0xc64e39,longtail:0x77c7ee,aimcradle:0x6a8fb8,stitch:0x88b397,sidecar:0x748e74,pivot:0x97bca0,finstop:0xbccdbf,breaker:0xa88b69,keel:0x607e89,tugboat:0xefb75d,rudderguard:0xd2a675});
-export const gunLengths441={doublet:.43,stitch:.30,breaker:.38};
+const colors438=[0x625697,0xe392ab,0xbb9c5b,0xcbb294,0x77988b,0xa7d9d7];
+ export const gearColors441=Object.freeze({...Object.fromEntries(FRAMES438.flatMap((_,i)=>Object.keys(IDS438).map(k=>[IDS438[k][i],colors438[i]]))),doublet:0xe0eaed,crownpod:0xc64e39,longtail:0x77c7ee,aimcradle:0x6a8fb8,stitch:0x88b397,sidecar:0x748e74,pivot:0x97bca0,finstop:0xbccdbf,breaker:0xa88b69,keel:0x607e89,tugboat:0xefb75d,rudderguard:0xd2a675});
+export const gunLengths441={...Object.fromEntries(IDS438.main.map((id,i)=>[id,[.37,.28,.39,.42,.33,.50][i]])),doublet:.43,stitch:.30,breaker:.38};
 export function main441(H,node,frame,id){
  if(!Object.hasOwn(gunLengths441,id))return null;
  const {T,group,panel,spindle,stamp}=H, s=mounts[frame], dim=id==='breaker'?.068:id==='doublet'?.042:.031;
  const coal=shape(T,0x253441),steel=shape(T,0xa1afb2,.42),accent=shape(T,gearColors441[id]),L=gunLengths441[id];
+ const upgraded=makeMain438Art(H,node,id,s?.rackY,L);if(upgraded)return upgraded;
  const rail=group(node,.26,s?.rackY??.235,.252),swivel=group(rail),gun=group(swivel),car=group(gun),telescope=group(node),flash=group(gun,0,0,-L);
  rail.name='main:'+id;flash.visible=false;
  panel(rail,round(6,.072,.045),.184,steel,0,0,.062,.006);
- const widths=id==='breaker'?[0]:[-1,1];
+ const newGun=IDS438.main.indexOf(id);
+ const widths=id==='breaker'||newGun===0||newGun===3?[0]:newGun===2?[-1,0,1]:[-1,1];
  for(const k of widths){
   const x=k*(id==='stitch'?.050:.068),start=k*.023;
   spindle(car,[x,.021,start],[x,.021,-L+start],dim*.69,accent,id==='breaker'?6:7);
@@ -113,11 +134,13 @@ export function main441(H,node,frame,id){
 }
 export function part441(H,parent,frame,id,kind,spots){
  if(!Object.hasOwn(gearColors441,id))return null;
+ const upgraded=makePart438Art(H,parent,id,kind,spots);if(upgraded)return upgraded;
  const {T,group,panel,spindle,lat,stamp}=H;
  const col=shape(T,gearColors441[id]), frameMat=shape(T,0x3d5159,.31), bright=shine(T,gearColors441[id]);
  const sub=kind==='sub', motor=kind==='engine', socketAt=sub?(id==='crownpod'?spots.top:spots.rear):motor?[0,.012,0]:spots.support;
  const shell=group(parent,...socketAt), lid=group(shell), socket=group(shell);
- const r=motor?spots.engine*.96:sub?.090:.080,len=id==='longtail'?.19:id==='tugboat'?.133:id==='pivot'?.10:id==='sidecar'?.159:.09;
+ const newid=Object.values(IDS438).find(ids=>ids.includes(id))?.indexOf(id)??-1;
+ const r=(motor?spots.engine*.96:sub?.090:.080)*(newid>=0?.80+newid*.07:1),len=newid>=0?.075+newid*.024:id==='longtail'?.19:id==='tugboat'?.133:id==='pivot'?.10:id==='sidecar'?.159:.09;
  shell.name=kind+':'+id;
  if(motor){
   lat(shell,[[-.065,r*.88,r*.84],[-.031,r*1.1,r*.99],[len*.78,r*.95,r*.91],[len,r*.80,r*.80]],frameMat,0,0,0,id==='tugboat'?6:id==='pivot'?9:8,.76);
@@ -127,7 +150,7 @@ export function part441(H,parent,frame,id,kind,spots){
   }
   return shell;
  }
- const two=['crownpod','aimcradle','rudderguard','finstop','sidecar'].includes(id);
+ const two=newid>=0?newid%2===0:['crownpod','aimcradle','rudderguard','finstop','sidecar'].includes(id);
  for(const sign of two?[-1,1]:[0]){
   const x=sign*r*.62, off=id==='crownpod'?sign*.036:0;
   panel(lid,round(id==='keel'?5:id==='finstop'?4:7,r*(two?.58:1.15),r*.63),len,frameMat,x,off,0,.007);

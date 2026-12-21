@@ -1,3 +1,4 @@
+import {FRAMES438} from './catalog-438.mjs';
 import {FRAMES441} from "./catalog-441.mjs";
 import {frame441,ghost441,mounts441} from "./rig-441.js";
 import {FRAMES42, makeAirframe42, mounts42, stampGhostFrame42} from './rig-frames-42.js';
@@ -24,7 +25,7 @@ const D={
  frigate:['FR-18',[0x5d596e,0x2c2638,0xa13547,0xc3adff],[.141,.109,.325,-.045,.431,.52],[[.132,.087,.055,.236,.36],[.36,.098,.101,.228,.396],[.677,.098,.217,.2,.476],[.96,.056,.408,.162,.532],[1.141,.009,.552,.114,.585]],[[.175,.169,.386,.065,.078,8]],'wake','spine']
 };
 export const FRAMES41=Object.freeze(Object.keys(D));
-export const ALL_RIG_FRAMES=Object.freeze([...FRAMES41,...FRAMES42,...FRAMES441]);
+export const ALL_RIG_FRAMES=Object.freeze([...FRAMES41,...FRAMES42,...FRAMES441,...FRAMES438]);
 // Slots are render coordinates only. The save identifiers and race physics are
 // independent of the observed visual intersections and swept foil shape.
 export function mounts41(id){
@@ -70,7 +71,7 @@ function sweepProfile(H,parent,root,segments,s,lo,hi,mat){
  return airfoil(H,root,q,s,mat);
 }
 export function makeAirframe41(root,id,H,{lod=false,mono=false}={}){
- if(FRAMES441.includes(id))return frame441(root,id,H,{lod,mono});
+ if(FRAMES441.includes(id)||FRAMES438.includes(id))return frame441(root,id,H,{lod,mono});
  if(FRAMES42.includes(id))return makeAirframe42(root,id,H,{lod,mono});
  const {T,mesh,group,lat,puff,panel,tube,spindle,stamp,wing}=H;
  const [label,colors,core,span,pods,signature,structure]=D[id]??D.falcon;
@@ -240,7 +241,7 @@ export function makeAirframe41(root,id,H,{lod=false,mono=false}={}){
 // Race-distance renderer keeps the exact outer foil plan and each identifying
 // mechanism, but replaces small depth layers with one-piece cross sections.
 export function stampGhostFrame41(parent,id,H){
- if(FRAMES441.includes(id))return ghost441(parent,id,H);
+ if(FRAMES441.includes(id)||FRAMES438.includes(id))return ghost441(parent,id,H);
  if(FRAMES42.includes(id))return stampGhostFrame42(parent,id,H);
  const [label,colors,core,span,pods,signature]=D[id]??D.falcon;
  const {T,group,lat,panel,wing}=H, root=group(parent,0,.584,0);root.rotation.x=-.225;

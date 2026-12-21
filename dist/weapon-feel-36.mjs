@@ -2,6 +2,8 @@
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const w=(pressure,bank,close,far,focus)=>Object.freeze({pressure,bank,close,far,focus});
 export const weaponFeel36=Object.freeze({
+ corvus:w(.87,.85,0,0,'steady'),blossom:w(.65,.67,0,0,'stream'),diadem:w(1.12,1.15,0,0,'spread'),
+ stratum:w(1.14,1.1,0,0,'double'),weaver:w(.76,.82,0,0,'burst'),silk:w(1.04,.98,0,0,'precision'),
  doublet:w(1.02,.92,0,0,'double'),stitch:w(.70,.78,0,0,'stream'),breaker:w(1.41,1.55,0,0,'charged'),
  scissor:w(.99,1.05,0,0,'double'),metronome:w(.85,.90,0,0,'burst'),thorn:w(1.48,1.31,0,0,'precision'),
  bulkhead:w(1.35,1.52,0,0,'charged'),squall:w(.68,.68,0,0,'stream'),

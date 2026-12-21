@@ -1,3 +1,4 @@
+import {CRAFT438,GEAR438,IDS438} from './catalog-438.mjs';
 import {CRAFT441, GEAR441, IDS441} from './catalog-441.mjs';
 import {CRAFT42} from './frame-catalog-42.mjs';
 import {CRAFT40,GEAR40,IDS40} from './garage-catalog-40.mjs';
@@ -64,7 +65,7 @@ export const GEAR=records({
  jammer:{name:"ジャマー",mass:4,tag:"誘導捕捉を遅らせる",action:"自機への誘導ロック完了に＋0.2秒。",weakness:"メインへの万能防御ではない。"},
  gyro:{name:"ジャイロスタビライザー",mass:4,tag:"被弾後の姿勢復帰",action:"被弾と接触からの姿勢復帰を20％速める。",weakness:"スタッガー時間や機体負荷は減らない。"},
  ...GEAR40,
- ...GEAR441
+ ...GEAR441,...GEAR438
 });
 export const CRAFT=records({
  falcon:{typeCode:'AR-01',maker:'AERON',role:'急降下から加速',name:'ファルコン',mass:18,payload:30,speed:418,thrust:4300,mobility:70,toughness:800,boost:5,gear:parts('machine','missile','sprinter','tank'),system:'ダイブアクセル',action:'30°を超える急降下を0.5秒続けると加速'},
@@ -81,13 +82,13 @@ export const CRAFT=records({
  owl:{name:"アウル",typeCode:"NX-11",maker:"NOX",role:"目視だけで追う背後の奇襲機",mass:23,speed:398,thrust:3900,mobility:81,toughness:670,payload:29,boost:5,boostFactor:1.57,gear:parts("whisper","ghost","shade","jammer"),system:"サイレントフライト",action:"無攻撃3秒後は敵のソナーから消える。至近距離、攻撃、被弾で解除。"},
  ...CRAFT40,
  ...CRAFT42,
- ...CRAFT441
+ ...CRAFT441,...CRAFT438
 });
 export const PACKS=CRAFT;
 export const ROSTER32=Object.freeze(Object.values(PILOTS).map(p=>Object.freeze({pilot:p.id,frame:p.familyFrame,number:p.number})));
 export const GEAR_SLOTS=Object.freeze({
- main:parts('machine','needle','gattling',"hyena","twinbee","longbow","blaster","talon","harpoon","vector","jackhammer","whisper",...IDS40.main,...IDS441.main),sub:parts('missile','pulse','mine',"jackal","flashpulse","skynet","wasp","thunderfall","ramshield","smoketail","bunker","ghost",...IDS40.sub,...IDS441.sub),
- engine:parts('sprinter','feather','bison',"grim","spark","cruiser","mammoth","atlas","fallline","redline","ratchet","shade",...IDS40.engine,...IDS441.engine),support:parts('tank','shield',"gyro","reaper","quickvalve","airintake","submagazine","altimeter","impactguard","quickcooler","heatsink","jammer",...IDS40.support,...IDS441.support)
+ main:parts('machine','needle','gattling',"hyena","twinbee","longbow","blaster","talon","harpoon","vector","jackhammer","whisper",...IDS40.main,...IDS441.main,...IDS438.main),sub:parts('missile','pulse','mine',"jackal","flashpulse","skynet","wasp","thunderfall","ramshield","smoketail","bunker","ghost",...IDS40.sub,...IDS441.sub,...IDS438.sub),
+ engine:parts('sprinter','feather','bison',"grim","spark","cruiser","mammoth","atlas","fallline","redline","ratchet","shade",...IDS40.engine,...IDS441.engine,...IDS438.engine),support:parts('tank','shield',"gyro","reaper","quickvalve","airintake","submagazine","altimeter","impactguard","quickcooler","heatsink","jammer",...IDS40.support,...IDS441.support,...IDS438.support)
 });
 export const SLOT_KEYS=parts(...Object.keys(GEAR_SLOTS));
 const frameFor=id=>Object.hasOwn(CRAFT,id)?CRAFT[id]:CRAFT.falcon;
@@ -128,7 +129,7 @@ export function getLoadout(pilotId='axel',craftId='falcon',selection, balance){
  // Translated to bounded gameplay coefficients; exact Falcon × Axel handling is kept.
  const stockGearMass=(craft.id==='swallow'?parts('needle','pulse','feather','tank'):craft.gear).reduce((m,id)=>m+GEAR[id].mass,0);
  const stockEngine=GEAR[craft.gear[2]], payload=craft.payload, sparePayload=payload-gearMass;
- const loadFactor=clamp((1+(stockGearMass-gearMass)/145)*(mod('mobile')/(stockEngine.mobile??1)),.78,1.23);
+ const loadFactor=clamp((1+(stockGearMass-gearMass)*(craft.id==='raven'&&gearMass>stockGearMass?.8:1)/145)*(mod('mobile')/(stockEngine.mobile??1)),.78,1.23);
  const massFactor=clamp(1+(.66-pilot.mass/100)*.19,.87,1.09)*loadFactor;
  const newFrame=!!craft.boostFactor, newPilot=pilot.number>3;
  const technique=newPilot||newFrame?1+(pilot.technique-3)*.041:1;
@@ -137,11 +138,12 @@ export function getLoadout(pilotId='axel',craftId='falcon',selection, balance){
  const steer=(newFrame?mobilityScale:craft.id==='swallow'?1.24:craft.id==='ostrich'?.84:1)*massFactor*technique;
  const response=(newFrame?clamp(.54+mobility/150,.78,1.24):craft.id==='swallow'?1.19:craft.id==='ostrich'?.89:1)*massFactor*technique;
  const accelMass=craft.id==='pelican'?mass-.5*(gear[0].mass+gear[1].mass):mass;
- const baseAccel=craft.id==='falcon'?1.2*clamp(1+(.66-pilot.mass/100)*.19,.87,1.09)*mod('thrust')*(pilot.mass+craft.mass+stockGearMass)/mass:Math.max(.9,Math.min(1.6,1.2*(thrust/accelMass)/(4300/103)));
+ const effectiveMass=craft.id==='raven'&&gearMass>stockGearMass?accelMass-(gearMass-stockGearMass)*.2:accelMass;
+ const baseAccel=craft.id==='falcon'?1.2*clamp(1+(.66-pilot.mass/100)*.19,.87,1.09)*mod('thrust')*(pilot.mass+craft.mass+stockGearMass)/mass:Math.max(.9,Math.min(1.6,1.2*(thrust/effectiveMass)/(4300/103)));
  const payloadAccelScale=1-highPayloadPenalty*clamp((gearMass/payload-.8)/.2,0,1);
  const speedLoadFactor=1-loadLimit33*clamp((gearMass/payload-.72)/.28,0,1)*clamp((baseSpeed-400)/18,0,1);
  const accel=baseAccel*payloadAccelScale*speedLoadFactor*mod('accel')*tune.accel;
- const baseBoostSeconds=craft.boost+tune.seconds, boostSeconds=baseBoostSeconds+gear.reduce((v,g)=>v+(g.boost??0),0);
+ const baseBoostSeconds=craft.boost+tune.seconds, boostSeconds=baseBoostSeconds+gear.reduce((v,g)=>v+(g.boost??0),0)+(gearChoices.support==='modular'&&gearMass/payload<=.7?.55:0);
  const result=Object.freeze({id,pilot,craft,gear,pilotId:pilot.id,craftId:craft.id,packId:craft.id,gearMass,mass,payload,sparePayload,gearChoices,standard,valid:sparePayload>=0,legal:sparePayload>=0,over:Math.max(0,-sparePayload),weightClass:mass<100?'軽量':mass<155?'中量':'重量',
   speed,baseSpeed,maxSpeed:speed,thrust,mobility,toughness:craft.toughness,boostSeconds,baseBoostSeconds,mainKind:gearChoices.main,subKind:gearChoices.sub,engineKind:gearChoices.engine,supportKind:gearChoices.support,
   weapon39:!!balance?.stage39,perfectLine:pilot.id==='sena',edgeRunner:pilot.id==='axel',heavyImpact:pilot.id==='bruno',tailShift:craft.id==='swallow',diveAccel:craft.id==='falcon',steady:craft.id==='ostrich',shield:gearChoices.support==='shield',

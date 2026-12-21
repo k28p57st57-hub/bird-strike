@@ -1,3 +1,4 @@
+import {stampPart438Lod} from './rig-parts-438-art.js';
 import {main441,part441,gearColors441,gunLengths441} from "./rig-441.js";
 import {mounts41} from './rig-frames-41.js';
 import {main41,sub41,engine41,support41} from './rig-parts-41.js';
@@ -125,6 +126,7 @@ export const equipmentJet=(id,frame)=>{
 export function stampGhostGear(H,ghost,frame,gear){
  const {T,panel,spindle,lat}=H;
  const node=H.group(ghost);node.name='swappable gear LOD';
+ const spots=findSpots(frame);
  const mg=gear.main,col=solid(T,gearColors441[mg]??gearColor40(mg)??gearPaint32(mg)??0x546d81);
  const dz=gunLengths441[mg]??gearLength40(mg)??gearLength32(mg)??(mg==='needle'?.53:mg==='gattling'?.39:.34);
  const mains={
@@ -134,11 +136,13 @@ export function stampGhostGear(H,ghost,frame,gear){
   scissor:[.021,.055,2],metronome:[.029,0,1],thorn:[.036,0,1],bulkhead:[.084,0,1],squall:[.029,.020,1]
  };
  const [f,gap,count]=mains[mg]??mains.machine;
+ if(!stampPart438Lod(H,node,mg,'main',spots)){
  for(let i=0;i<count;i++){
   const x=.31+(mg==='talon'?0:(i-(count-1)/2)*2*gap),y=.70+(mg==='talon'?(i-.5)*2*gap:0);
   spindle(node,[x,y,.19],[x,y,.19-dz],f,col,5);
  }
  if(count===1&&gap)panel(node,[[-.032,-f],[.020,-f],[gap+.023,f],[gap*.8,f*1.3]],.027,col,.31,.70,.19-dz*.58,0);
+ }
  const pods={
   crownpod:[.10,.081,.073,7],sidecar:[.116,.035,.086,5],keel:[.13,.032,.046,5],missile:[.12,.055,.071,6],pulse:[.122,.074,.041,8],mine:[.13,.043,.084,4],jackal:[.078,.074,.072,6],
   flashpulse:[.13,.035,.056,6],skynet:[.134,.054,.037,4],wasp:[.147,.045,.078,6],thunderfall:[.12,.073,.064,5],
@@ -146,13 +150,13 @@ export function stampGhostGear(H,ghost,frame,gear){
   sidejet:[.139,.043,.057,5],anchor:[.083,.061,.066,7],crossbolt:[.084,.048,.127,4],deflector:[.119,.085,.031,4],wakecutter:[.11,.045,.088,5]
  };
  const [x,y,z,n]=pods[gear.sub]??pods.missile;
- panel(node,poly(n,x,y),z,solid(T,colors[gear.sub]??gearColors441[gear.sub]??gearColor40(gear.sub)??gearPaint32(gear.sub)??0x6e8fab),0,.91,.46,0);
+ if(!stampPart438Lod(H,node,gear.sub,'sub',spots))panel(node,poly(n,x,y),z,solid(T,colors[gear.sub]??gearColors441[gear.sub]??gearColor40(gear.sub)??gearPaint32(gear.sub)??0x6e8fab),0,.91,.46,0);
  const supports={aimcradle:[.076,.052,7],finstop:[.125,.033,4],rudderguard:[.12,.066,5],tank:[.094,.041,8],shield:[.112,.063,6],gyro:[.079,.079,10],reaper:[.063,.050,4],
  quickvalve:[.082,.042,4],airintake:[.094,.038,5],submagazine:[.110,.042,4],altimeter:[.037,.107,5],impactguard:[.119,.054,4],
  quickcooler:[.09,.054,7],heatsink:[.103,.047,4],jammer:[.113,.053,3],turnbrace:[.101,.047,6],resonance:[.089,.051,7],
  targetrelay:[.102,.044,8],lamella:[.114,.059,4],sealduct:[.098,.056,5]};
  const [u,v,sN]=supports[gear.support]??supports.tank;
- panel(node,poly(sN,u,v),.044,solid(T,colors[gear.support]??gearColors441[gear.support]??gearColor40(gear.support)??gearPaint32(gear.support)??0x6e8fab),0,.61,.55,0);
+ if(!stampPart438Lod(H,node,gear.support,'support',spots))panel(node,poly(sN,u,v),.044,solid(T,colors[gear.support]??gearColors441[gear.support]??gearColor40(gear.support)??gearPaint32(gear.support)??0x6e8fab),0,.61,.55,0);
  const engine=gear.engine,jet=solid(T,colors[engine]??gearColors441[engine]??gearColor40(engine)??gearPaint32(engine)??0x72a5b3,.36);
  const [rr,ell,facet]=({
  longtail:[.061,.146,7],pivot:[.049,.076,9],tugboat:[.078,.093,6],sprinter:[.058,.071,7],feather:[.047,.062,5],bison:[.077,.085,7],grim:[.068,.088,7],spark:[.051,.074,5],
@@ -161,7 +165,7 @@ export function stampGhostGear(H,ghost,frame,gear){
  trim:[.049,.089,6],widevane:[.057,.078,5],torquevane:[.070,.083,7],ramair:[.067,.091,6]
  })[engine]??[.058,.071,7];
  const span=mounts41(frame)?.span??mounts40(frame)?.span??frameNozzle32(frame)?.[0]??(frame==='ostrich'?.35:frame==='swallow'?.21:.17);
- for(const side of [-1,1]){
+ if(!stampPart438Lod(H,node,engine,'engine',spots))for(const side of [-1,1]){
   const nozzle=lat(node,[[0,rr,rr*.91],[ell*.30,rr*1.08,rr*.99],[ell,rr*.80,rr*.81]],jet,side*span,.735,.445,facet,.76);
   nozzle.rotation.x=Math.PI/2;
  }
